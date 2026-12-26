@@ -272,7 +272,6 @@ input::placeholder{color:#a9b1c8;opacity:1}
 .sk{fill:var(--sk,#7a84a3)} .ms{fill:var(--ms,url(#sh));stroke:var(--ol,#59627f);stroke-width:.9}
 .hit{fill:currentColor;stroke:rgba(20,23,35,.55);stroke-width:1} .glo{fill:url(#hi)}
 .mus{overflow:visible} .mus svg.fg{width:100%;height:100%;border-radius:inherit}
-.mus.solid{--sk:rgba(255,255,255,.34);--ms:rgba(255,255,255,.5);--ol:rgba(20,23,35,.22)}
 .mus .cntr{position:absolute;right:-7px;bottom:-6px;width:auto;height:24px;min-width:24px;padding:0 6px;border-radius:12px;font-size:12px;background:var(--text);color:var(--ink);box-shadow:0 0 0 3px var(--card)}
 .mus .cntr.full{background:var(--up);padding:0} .mus .cntr svg{width:16px;height:16px}
 .exmain{min-height:66px;gap:16px} .exmain b{font-weight:750;font-size:19px}
@@ -292,9 +291,10 @@ input::placeholder{color:#a9b1c8;opacity:1}
 .today{border-radius:30px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.09)}
 .today header{position:relative;overflow:hidden;padding:20px 20px 20px;border-radius:30px;
   background:radial-gradient(70% 90% at 100% 0%,color-mix(in srgb,var(--c2) 80%,#fff),transparent 70%),radial-gradient(90% 120% at 0% 100%,var(--c1),transparent 75%),linear-gradient(120deg,var(--c1),var(--c2))}
-.bodies{position:absolute;right:4px;top:12px;height:216px;display:flex;color:rgba(12,14,21,.86);--sk:rgba(255,255,255,.42);--ms:rgba(255,255,255,.6);--ol:rgba(20,23,35,.25)}
-.bodies svg{height:100%;width:auto} .bodies svg+svg{margin-left:-34px}
+.bodies{position:absolute;right:4px;top:12px;height:216px;display:flex;filter:drop-shadow(0 5px 10px rgba(20,23,35,.3))}
+.bodies svg{height:100%;width:auto} .bodies svg+svg{margin-left:-27px}
 .today header h2{position:relative;font-size:29px;line-height:1.06;letter-spacing:-.02em;max-width:58%} .today header p{position:relative;max-width:52%;margin-top:7px;line-height:1.3;font-weight:600}
+.legend2{position:relative;display:flex;flex-wrap:wrap;gap:7px;margin:0 0 14px} .legend2 span{display:flex;align-items:center;gap:7px;background:var(--ink);color:#fff;border-radius:12px;padding:7px 12px 7px 9px;font-weight:700;font-size:14px} .legend2 i{width:13px;height:13px;border-radius:50%}
 .pills{position:relative;display:flex;flex-wrap:wrap;max-width:60%;gap:7px;margin:14px 0 18px} .pills span{background:rgba(12,14,21,.16);border-radius:12px;padding:6px 11px;font-weight:700;font-size:14px}
 .go{position:relative;width:100%;min-height:62px;border-radius:21px;background:var(--ink);color:#fff;font:800 18px/1 var(--num);display:flex;align-items:center;justify-content:center;gap:11px;transition:transform .12s} .go:active{transform:scale(.97)}
 .go svg{fill:currentColor}
@@ -607,6 +607,7 @@ function todayCard(d) {
   const n = d.items.reduce((a, i) => a + i.sets, 0);
   return `<section class="today c-${d.color}"><header>${bodies(dayGroups(d))}<h2>${esc(d.name)}</h2><p>${last ? `Naposledy ${ago(last.date)}, ${new Date(last.date).toLocaleDateString('sk-SK', { weekday:'long', day:'numeric', month:'numeric' })}` : 'Tento tréning si ešte necvičil'}</p>
     <div class="pills">${d.items.length ? `<span>${pEx(d.items.length)}</span><span>${pSets(n)}</span>` : '<span>Zatiaľ bez cvikov</span>'}</div>
+    <div class="legend2">${dayGroups(d).filter(k => HUE[k]).map(k => `<span><i style="background:${HUE[k]}"></i>${PART[k] || k}</span>`).join('')}</div>
     <button class="go" data-act="openDay" data-id="${d.id}">${d.items.length ? '<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 2.200v13.600a1 1 0 0 0 1.500.900l11-6.800a1 1 0 0 0 0-1.800l-11-6.800A1 1 0 0 0 4 2.200z"/></svg>' : ''}${!d.items.length ? 'Vybrať cviky' : go ? 'Pokračovať v tréningu' : 'Spustiť tréning'}</button></header>
     ${d.items.length ? `<div class="in">${d.items.map(i => { const l = hist(i.ex).at(-1); return `<div class="tx">${tile(exName(i.ex), 'm')}<span class="grow"><b>${esc(exName(i.ex))}</b><span class="muted sm">${l ? `Naposledy ${ago(l.date)}: ${setText(l.best)}` : 'Zatiaľ bez záznamu'}</span></span><span>${logged(d, i.ex).length ? `${logged(d, i.ex).length}/${i.sets}` : `${i.sets} ×`}</span></div>`; }).join('')}</div>` : ''}</section>`;
 }
@@ -720,7 +721,7 @@ const MIRROR = 'matrix(-1 0 0 1 200 0)';
 const both = html => `<g>${html}</g><g transform="${MIRROR}">${html}</g>`;
 document.body.insertAdjacentHTML('afterbegin', `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
   <linearGradient id="sh" x1="0" y1="0" x2=".6" y2="1"><stop stop-color="#ccd3e4"/><stop offset="1" stop-color="#98a1bc"/></linearGradient>
-  <linearGradient id="hi" x1="0" y1="0" x2=".6" y2="1"><stop stop-color="#fff" stop-opacity=".5"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#141723" stop-opacity=".25"/></linearGradient></defs>
+  <linearGradient id="hi" x1="0" y1="0" x2=".6" y2="1"><stop stop-color="#fff" stop-opacity=".38"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#141723" stop-opacity=".25"/></linearGradient></defs>
   ${[['bf', FRONT], ['bb', BACK]].map(([id, m]) => `<symbol id="${id}" viewBox="0 0 200 400">${both(`<path class="sk" d="${OUTLINE}"/>${Object.values(m).map(d => `<path class="ms" d="${d}"/>`).join('')}`)}</symbol>`).join('')}</svg>`);
 /* Partia: pohľad (f spredu, b zozadu), svaly a výrez, na ktorý sa malý obrázok priblíži */
 const MUS = {
@@ -732,9 +733,13 @@ const MUS = {
 const SPECIAL = [[/^výpony/, 'calf'], [/^(zakopávanie|rumunský)/, 'hams'], [/^(hip thrust|odťahovanie)/, 'glute'], [/^(mŕtvy ťah|hyperextenzia)/, 'low'], [/^pokrčenie/, 'trap'], [/^(face pull|upažovanie v predklone)/, 'rear']];
 const region = name => SPECIAL.find(([re]) => re.test(name.toLocaleLowerCase('sk')))?.[1] || groupName(name);
 function draw(view, keys, box) {
-  const m = view === 'f' ? FRONT : BACK, d = [...new Set(keys.filter(k => MUS[k]?.[0] === view).flatMap(k => MUS[k][1]))].map(k => m[k]);
-  return `<svg class="fg" viewBox="${box}" aria-hidden="true"><use href="#b${view}" width="200" height="400"/>${both(d.map(x => `<path class="hit" d="${x}"/><path class="glo" d="${x}"/>`).join(''))}</svg>`;
+  const m = view === 'f' ? FRONT : BACK, seen = new Set();
+  const lit = keys.filter(k => MUS[k]?.[0] === view).map(k => MUS[k][1].filter(x => !seen.has(x) && seen.add(x)).map(x => `<path class="hit" style="fill:${HUE[k]}" d="${m[x]}"/><path class="glo" d="${m[x]}"/>`).join('')).join('');
+  return `<svg class="fg" viewBox="${box}" aria-hidden="true"><use href="#b${view}" width="200" height="400"/>${both(lit)}</svg>`;
 }
+/* Farba svalu je všade rovnaká: v zozname, v pláne aj na karte dňa */
+const HUE = { 'Hrudník':'#ff2f6d', 'Chrbát':'#1f74ff', 'Nohy':'#00c46a', 'Ramená':'#ff7a00', 'Biceps':'#9a3dff', 'Triceps':'#00b8c4', 'Brucho':'#ffc400', hams:'#00c46a', glute:'#e64dff', calf:'#a4d600', low:'#1f74ff', trap:'#ff7a00', rear:'#ff7a00' };
+const PART = { hams:'Zadné stehná', glute:'Zadok', calf:'Lýtka', low:'Chrbát a nohy', trap:'Trapézy', rear:'Zadné ramená' };
 const LEGS = ['Nohy', 'hams', 'glute', 'calf', 'low'];
 /* Malý obrázok: jedna partia priblížená, viac partií na celej hornej časti alebo celej postave */
 function fig(keys) {

@@ -3,7 +3,7 @@
    na pozadí sa stiahne novšia verzia a použije sa pri ďalšom otvorení. */
 
 const PREFIX = 'gymlog-';
-const CACHE = PREFIX + 'v4';
+const CACHE = PREFIX + 'v5';
 
 // Zámerne './' a nie 'index.html': Cloudflare Pages presmerúva /index.html na /
 // a presmerovanú odpoveď prehliadač pri otvorení stránky z cache odmietne.
