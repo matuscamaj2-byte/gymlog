@@ -3,7 +3,7 @@
    na pozadí sa stiahne novšia verzia a použije sa pri ďalšom otvorení. */
 
 const PREFIX = 'gymlog-';
-const CACHE = PREFIX + 'v11';
+const CACHE = PREFIX + 'v12';
 
 // Zámerne './' a nie 'index.html': Cloudflare Pages presmerúva /index.html na /
 // a presmerovanú odpoveď prehliadač pri otvorení stránky z cache odmietne.
@@ -12,9 +12,9 @@ const ASSETS = [
   SHELL,
   './manifest.json',
   './font.woff2',
-  './icon-192.png',
-  './icon-512.png',
-  './icon-maskable-512.png'
+  './logo-192.png',
+  './logo-512.png',
+  './logo-maskable-512.png'
 ];
 
 self.addEventListener('install', event => {
