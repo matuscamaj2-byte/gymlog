@@ -1,7 +1,7 @@
 {
   "name": "GymLog – tréningový denník",
   "short_name": "GymLog",
-  "description": "Zapisovanie tréningov, sledovanie váhy a e1RM, časovač páuz. Funguje aj offline.",
+  "description": "Zapisovanie tréningov, sledovanie váhy a e1RM. Funguje aj offline.",
   "lang": "sk",
   "dir": "ltr",
   "start_url": "./",

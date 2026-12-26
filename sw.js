@@ -3,7 +3,7 @@
    na pozadí sa stiahne novšia verzia a použije sa pri ďalšom otvorení. */
 
 const PREFIX = 'gymlog-';
-const CACHE = PREFIX + 'v10';
+const CACHE = PREFIX + 'v11';
 
 // Zámerne './' a nie 'index.html': Cloudflare Pages presmerúva /index.html na /
 // a presmerovanú odpoveď prehliadač pri otvorení stránky z cache odmietne.
@@ -32,7 +32,7 @@ self.addEventListener('activate', event => {
     await Promise.all(old.map(k => caches.delete(k)));
     await self.clients.claim();
     // Pri prechode zo staršej verzie sa otvorená aplikácia sama načíta nanovo.
-    // Rozpísaný tréning aj časovač sú uložené, takže sa nič nestratí.
+    // Rozpísaný tréning je uložený, takže sa nič nestratí.
     if (old.length) {
       for (const client of await self.clients.matchAll({ type: 'window' })) client.navigate(client.url).catch(() => {});
     }

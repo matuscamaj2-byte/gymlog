@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>GymLog</title>
-<meta name="description" content="Tréningový denník: série, váhy, e1RM, progres a časovač páuz. Funguje aj offline.">
+<meta name="description" content="Tréningový denník: série, váhy, e1RM, progres. Funguje aj offline.">
 <meta name="theme-color" content="#232839">
 <meta name="color-scheme" content="dark light">
 <meta name="supported-color-schemes" content="dark light">
@@ -57,10 +57,10 @@ svg{display:block;flex:none}
 .sm{font-size:14px} .grow{flex:1;min-width:0} .row{display:flex;align-items:center;gap:10px}
 
 /* ---------- Farby dní ---------- */
-.c-blue{--c1:#4d8dff;--c2:#37d6ff} .c-violet{--c1:#9a74ff;--c2:#f07bff}
-.c-green{--c1:#1fd488;--c2:#c6f24e} .c-orange{--c1:#ff7a3d;--c2:#ffc341}
-.c-teal{--c1:#1fd3c3;--c2:#5fb2ff} .c-yellow{--c1:#ffcf33;--c2:#ff9a3d}
-.c-pink{--c1:#ff5f95;--c2:#ffa26b} .c-steel{--c1:#9fb0d0;--c2:#d5def0}
+.c-blue{--g:url(#g-blue);--r1:url(#r1-blue);--r2:url(#r2-blue);--c1:#2f7bff;--c2:#25e0ff} .c-violet{--g:url(#g-violet);--r1:url(#r1-violet);--r2:url(#r2-violet);--c1:#8a55ff;--c2:#ff6bf5}
+.c-green{--g:url(#g-green);--r1:url(#r1-green);--r2:url(#r2-green);--c1:#00cf7a;--c2:#c9ff3d} .c-orange{--g:url(#g-orange);--r1:url(#r1-orange);--r2:url(#r2-orange);--c1:#ff5a1f;--c2:#ffc02e}
+.c-teal{--g:url(#g-teal);--r1:url(#r1-teal);--r2:url(#r2-teal);--c1:#00cfc0;--c2:#4aa8ff} .c-yellow{--g:url(#g-yellow);--r1:url(#r1-yellow);--r2:url(#r2-yellow);--c1:#ffc400;--c2:#ff8a2b}
+.c-pink{--g:url(#g-pink);--r1:url(#r1-pink);--r2:url(#r2-pink);--c1:#ff3d85;--c2:#ffa552} .c-steel{--g:url(#g-steel);--r1:url(#r1-steel);--r2:url(#r2-steel);--c1:#9fb0d0;--c2:#e3eaf8}
 
 /* ---------- Horná lišta ---------- */
 .top{position:sticky;top:0;z-index:5;background:var(--bg);
@@ -210,25 +210,9 @@ main{max-width:430px;margin:auto;padding:8px 12px calc(var(--nav) + var(--safe) 
 .draw{stroke-dasharray:1;animation:draw .8s ease-out}
 @keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 
-/* ---------- Časovač ---------- */
-.ring{width:min(76vw,300px);aspect-ratio:1;margin:8px auto 22px;position:relative}
-.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
-.ring .mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
-.ring .big{font:800 clamp(58px,20vw,78px)/1 var(--num);font-variant-numeric:tabular-nums}
-.presets{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
-.presets .btn{padding:0;font:800 21px/1 var(--num);min-height:62px}
-.fab{position:fixed;z-index:6;right:max(14px,calc(50vw - 201px));bottom:calc(var(--nav) + var(--safe) + 14px);height:60px;min-width:60px;border-radius:30px;
-  background:var(--text);color:var(--ink);display:flex;align-items:center;justify-content:center;gap:9px;padding:0 9px;box-shadow:0 8px 24px rgba(15,18,30,.4);animation:pop .3s cubic-bezier(.3,1.5,.5,1)}
-.fab b{font:800 25px/1 var(--num);font-variant-numeric:tabular-nums;padding-right:9px}
-.fab[hidden]{display:none}
-/* Bežiaca pauza je hore, aby nezakrývala zapisovanie */
-.fab.run{top:calc(env(safe-area-inset-top,0px) + 6px);bottom:auto;right:auto;left:max(10px,calc(50vw - 205px));height:52px;min-width:126px}
-.fin{animation:fin .5s ease-in-out 4}
-@keyframes fin{50%{transform:scale(1.06)}}
-
 /* ---------- Spodná navigácia ---------- */
 nav{position:fixed;z-index:7;left:0;right:0;bottom:0;background:var(--card);padding-bottom:var(--safe)}
-nav div{max-width:430px;margin:auto;height:var(--nav);display:grid;grid-template-columns:repeat(4,1fr)}
+nav div{max-width:430px;margin:auto;height:var(--nav);display:grid;grid-template-columns:repeat(3,1fr)}
 nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:13px;color:var(--muted)}
 nav button svg{padding:3px 15px;width:54px;height:30px;border-radius:15px;transition:background .2s}
 nav button[aria-current=page]{color:var(--text);font-weight:600}
@@ -265,10 +249,8 @@ dialog[open]{animation:sheet .24s cubic-bezier(.2,.8,.3,1);display:flex;flex-dir
 /* Otvorená klávesnica: uvoľni miesto pre zapisovanie */
 /* ---------- Farebná vrstva ---------- */
 body{background:none}
-body::before{content:"";position:fixed;inset:0 0 auto;height:620px;z-index:-1;pointer-events:none;
-  background:radial-gradient(95% 75% at 92% -8%,color-mix(in srgb,var(--c1) 58%,transparent),transparent 72%),radial-gradient(80% 62% at -6% 4%,color-mix(in srgb,var(--c2) 38%,transparent),transparent 72%)}
 .top{background:color-mix(in srgb,var(--bg) 55%,transparent);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);max-width:none;padding-left:max(14px,calc(50vw - 201px));padding-right:max(10px,calc(50vw - 205px))}
-.brand{font-size:22px} .brand i{width:28px;height:28px;border-radius:50%;background:conic-gradient(#4d8dff 0 19%,transparent 0 20%,#9a74ff 0 39%,transparent 0 40%,#ff7a3d 0 59%,transparent 0 60%,#ffcf33 0 79%,transparent 0 80%,#1fd3c3 0 99%,transparent 0);-webkit-mask:radial-gradient(circle,transparent 45%,#000 47%);mask:radial-gradient(circle,transparent 45%,#000 47%)}
+.brand{font-size:22px}
 .seg{background:color-mix(in srgb,var(--raise) 70%,transparent)} .seg button[aria-pressed=true]{background:var(--text);color:var(--ink)}
 .card,.rest,.empty{box-shadow:inset 0 0 0 1px rgba(255,255,255,.09)}
 .card{border-radius:26px;padding:16px 14px} .strip{margin:0 -14px;padding:3px 14px}
@@ -348,15 +330,45 @@ dialog{border-radius:32px 32px 0 0} .dh{padding-top:16px} .dh h2{letter-spacing:
 @keyframes fall{to{transform:translate(var(--x),520px) rotate(var(--r));opacity:0}}
 @media (prefers-reduced-motion:reduce){.conf{display:none}}
 @media (max-width:350px){.wbox{grid-template-columns:58px 1fr 58px} .today header h2{font-size:27px} .strip{margin:0 -9px;padding:3px 9px}}
-@media (max-height:480px){body:has(input:focus) :is(nav,.fab){display:none}}
+/* ---------- Kreslené plochy ----------
+   Prehliadače s vynúteným tmavým režimom prepisujú CSS pozadia, kresby SVG nechávajú tak.
+   Preto má každá farebná plocha pod obsahom vlastné SVG (trieda bx). */
+.bx{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;padding:0!important;margin:0!important;border-radius:inherit!important;z-index:-1!important;pointer-events:none;background:none!important;animation:none!important;transform:none!important}
+.bx rect{fill:var(--card)} .bx .t{fill:var(--g);opacity:0}
+:is(.btn.main,.whead,.today header,.win,.mus.solid,.cal .did,.week .did i,.sw button,.steps .fin i,.cntr.full,.plan-h,.key .kd,.plate,.card,.rest,.empty,.day,.st,.stat,.mus:not(.solid),dialog,.today,.btn:not(.main):not(.ghost):not(.line),.wbox,.strip button,.inpw,.wd button,.cnt,nav button,.b-pr){isolation:isolate;background:none}
+:is(.btn.main,.whead,.today header,.win,.mus.solid,.cal .did,.week .did i,.sw button,.steps .fin i,.cntr.full,.plan-h,.key .kd,.plate,.card,.rest,.empty,.day,.st,.stat,.today,.btn:not(.main):not(.ghost):not(.line),.wbox,.strip button,.inpw,.wd button,.cnt,.b-pr,nav button):not(.mus){position:relative}
+:is(.btn.main,.whead,.today header,.win,.mus.solid,.cal .did,.week .did i,.sw button,.steps .fin i,.cntr.full,.plan-h,.key .kd,.plate)>.bx .t{opacity:1}
+/* jemné plochy: jedna čistá farba, nie prechod, aby nevznikol hnedý nádych */
+:is(.card,.rest,.empty,.today,dialog,.mus:not(.solid),.st,.day,.stat)>.bx .t{fill:var(--c1)}
+:is(.card,.today)>.bx .t{opacity:.07} :is(.rest,.empty)>.bx .t{opacity:.2} dialog>.bx .t{opacity:.05} .mus:not(.solid)>.bx .t{opacity:.5} .stat>.bx .t{opacity:.45}
+:is(.st,.day)>.bx .t{fill:var(--g);opacity:.62}
+:is(.btn:not(.main):not(.ghost):not(.line),.wbox,.strip button,.inpw,.wd button,.cnt)>.bx rect:first-child{fill:var(--raise)}
+:is(.btn:not(.main):not(.ghost):not(.line),.wbox,.strip button,.inpw,.wd button,.cnt)>.bx .t{opacity:0}
+.strip button[aria-pressed=true]{background:none} .strip button[aria-pressed=true]>.bx .t,.wd button[aria-pressed=true]>.bx .t{opacity:1!important;fill:var(--g)!important} .wd button[aria-pressed=true]{color:var(--ink)}
+nav>.bx rect:first-child{fill:#3e455e} nav>.bx .t{opacity:.05} nav{isolation:isolate;background:none}
+nav button>.bx{inset:7px auto auto 50%!important;width:56px!important;height:32px!important;margin-left:-28px!important;border-radius:16px!important;opacity:0} nav button[aria-current=page]>.bx{opacity:1} nav button[aria-current=page]>.bx .t{opacity:1} nav button[aria-current=page] svg:not(.bx){background:none}
+.b-pr{--g:url(#g-green)} .b-pr>.bx .t{opacity:1}
+:is(.go,.legend2 span,.mus .cntr:not(.full),.seg button,.top,.bars i,.steps i,.week i){isolation:isolate;background:none} :is(.go,.legend2 span,.seg button,.bars i,.steps i,.week i){position:relative}
+:is(.go,.legend2 span,.cntr:not(.full))>.bx rect:first-child{fill:#0c0e15} .mus .cntr:not(.full){color:#fff;box-shadow:none}
+.seg button>.bx{opacity:0} .seg button[aria-pressed=true]>.bx{opacity:1} .seg button[aria-pressed=true]>.bx .t{opacity:1} .seg button[aria-pressed=true]{background:none}
+.top>.bx rect:first-child{fill:var(--bg)} .top>.bx{opacity:.88} .top>.bx .t{opacity:.12;fill:var(--c1)}
+.bars i>.bx rect:first-child{fill:#3f5f96} .bars [aria-pressed=true] i>.bx .t{opacity:1} .bars [aria-pressed=true] i{background:none}
+.steps i>.bx rect:first-child,.week i>.bx rect:first-child{fill:#4b5370} .steps .part i>.bx .t{opacity:.55} .steps .skip i>.bx{opacity:.35} .steps i{display:block}
+.week .plan i{box-shadow:0 0 0 3px var(--c1)}
+.pg{position:fixed;inset:0;width:100%;height:100%;z-index:-2;pointer-events:none} .pg .a{fill:var(--r1)} .pg .b{fill:var(--r2)} .pg .z{fill:var(--bg)}
+.day .muted,.st span{color:#fff} .day{color:#fff}
+/* deň v pláne a v histórii má plnú farebnú hlavičku */
+.plan-h{margin:-16px -14px 10px;padding:14px;border-radius:26px;color:var(--ink)} .plan-h .muted,.plan-h .icb{color:var(--ink)} .plan-h .muted{font-weight:600} .plan-h .mus.solid>.bx rect{fill:#fff} .plan-h .mus.solid>.bx .t{opacity:0} .plan-h .mus.solid>.bx{opacity:.4}
+.db .plan-h{margin:0 0 10px}
+@media (max-width:350px){.plan-h{margin:-14px -9px 10px}}
+@media (max-height:480px){body:has(input:focus)  nav{display:none}}
 @media (max-width:350px){main{padding-left:8px;padding-right:8px} .card{padding-left:9px;padding-right:9px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after,::backdrop{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 </head>
-<body>
+<body class="c-pink">
 <header class="top" id="top"></header>
 <main id="app"></main>
-<button class="fab" id="fab" data-act="fab" hidden></button>
 <nav aria-label="Hlavná navigácia"><div id="nav"></div></nav>
 <dialog id="dlg"></dialog>
 <dialog id="ask"></dialog>
@@ -367,13 +379,13 @@ dialog{border-radius:32px 32px 0 0} .dh{padding-top:16px} .dh h2{letter-spacing:
 <script>
 'use strict';
 /* ==================== 1. DÁTA A ÚLOŽISKO ==================== */
-const KEY = 'gymlog.data', KEY_BACKUP = 'gymlog.backup', KEY_TIMER = 'gymlog.timer', KEY_BAD = 'gymlog.corrupt';
+const KEY = 'gymlog.data', KEY_BACKUP = 'gymlog.backup', KEY_BAD = 'gymlog.corrupt';
 const LB = 0.45359237;          // váhy sú uložené vždy v kg, lbs sa len prepočítavajú pri zobrazení
 const EPS = 0.05;               // menší rozdiel než 0,05 kg považujeme za rovnaký výkon
 const COLORS = { blue:'Modrá', violet:'Fialová', green:'Zelená', orange:'Oranžová', teal:'Tyrkysová', yellow:'Žltá', pink:'Ružová', steel:'Sivá' };
 const $ = id => document.getElementById(id);
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
-const blank = () => ({ app:'GymLog', version:1, settings:{ unit:'kg', rest:90, autoRest:true, guide:true }, exercises:{}, days:[], sessions:[], drafts:{}, skips:{} });
+const blank = () => ({ app:'GymLog', version:1, settings:{ unit:'kg', guide:true }, exercises:{}, days:[], sessions:[], drafts:{}, skips:{} });
 
 let view = { tab:'train', day:null };
 let histMode = 'sessions', histLimit = 15;
@@ -417,8 +429,6 @@ function validate(d) {
   const out = blank();
   const st = obj(d.settings) ? d.settings : {};
   out.settings.unit = st.unit === 'lbs' ? 'lbs' : 'kg';
-  if (Number.isInteger(st.rest) && st.rest >= 5 && st.rest <= 3600) out.settings.rest = st.rest;
-  out.settings.autoRest = st.autoRest !== false;
   out.settings.guide = st.guide !== false;
   if (st.seeded === true) out.settings.seeded = true;
 
@@ -507,7 +517,7 @@ const setText = s => s.w > 0 ? `${fw(s.w)} ${unit()} × ${s.r}` : `${s.r} opak.`
 
 const I = {
   dumb:'<path d="M3 9v6M6 6v12M18 6v12M21 9v6M6 12h12"/>', plan:'<path d="M5 4h14v16H5zM9 9h6M9 13h6M9 17h3"/>',
-  hist:'<path d="M4 19V5M4 19h16M8 15l4-5 3 3 5-7"/>', time:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/>',
+  hist:'<path d="M4 19V5M4 19h16M8 15l4-5 3 3 5-7"/>',
   back:'<path d="M15 5l-7 7 7 7"/>', next:'<path d="M9 5l7 7-7 7"/>', x:'<path d="M6 6l12 12M18 6L6 18"/>',
   ok:'<path d="M5 12.5l4.5 4.5L19 7"/>', plus:'<path d="M12 5v14M5 12h14"/>', copy:'<path d="M8 8h12v12H8zM16 8V4H4v12h4"/>',
   gear:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.3"/><circle cx="9" cy="17" r="2.3"/>', edit:'<path d="M4 20l1-4L16 5l3 3L8 19z"/>',
@@ -572,20 +582,19 @@ function badges(st, pop) {
 function statusOf(exId, sid) { const h = hist(exId), i = h.findIndex(x => x.sid === sid); return i < 0 ? { first:true } : status(h, i); }
 
 /* ==================== 4. OBRAZOVKY ==================== */
-const TABS = [['train', 'Dnes', 'dumb'], ['plan', 'Plán', 'plan'], ['history', 'História', 'hist'], ['timer', 'Časovač', 'time']];
+const TABS = [['train', 'Dnes', 'dumb'], ['plan', 'Plán', 'plan'], ['history', 'História', 'hist']];
 
 function render(keepScroll) {
   const y = scrollY;
-  $('top').innerHTML = `<div class="brand"><i aria-hidden="true"></i>GymLog</div>
+  $('top').innerHTML = `<div class="brand"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true" fill="none" stroke-width="5.5">${['#2f7bff', '#8a55ff', '#ff5a1f', '#ffc400', '#00cfc0'].map((c, i) => `<circle cx="14" cy="14" r="10.5" stroke="${c}" stroke-dasharray="11 55" transform="rotate(${i * 72 - 90} 14 14)"/>`).join('')}</svg>GymLog</div>
     <div class="seg" role="group" aria-label="Jednotky">${['kg', 'lbs'].map(u => `<button data-act="unit" data-u="${u}" aria-pressed="${unit() === u}">${u}</button>`).join('')}</div>
     <button class="icb" data-act="settings" aria-label="Nastavenia a záloha">${ic('gear')}</button>`;
   $('nav').innerHTML = TABS.map(([id, name, icon]) => `<button data-act="tab" data-tab="${id}" ${view.tab === id ? 'aria-current="page"' : ''}>${ic(icon)}${name}</button>`).join('');
   const day = S.days.find(d => d.id === view.day);
-  $('app').innerHTML = view.tab === 'plan' ? vPlan() : view.tab === 'history' ? vHistory() : view.tab === 'timer' ? vTimer() : day ? vWorkout(day) : vDays();
+  $('app').innerHTML = view.tab === 'plan' ? vPlan() : view.tab === 'history' ? vHistory() : day ? vWorkout(day) : vDays();
   const ahead = [0, 1, 2, 3, 4, 5, 6].map(i => S.days.find(d => d.wd.includes((wday(new Date()) + i) % 7))).find(Boolean);
   const tone = view.tab === 'train' ? day || S.days.find(dirty) || ahead : null;
-  document.body.className = `c-${tone?.color || { plan:'violet', history:'teal', timer:'orange' }[view.tab] || 'blue'}`;
-  drawTimer();
+  document.body.className = `c-${tone?.color || { plan:'violet', history:'teal' }[view.tab] || 'blue'}`;
   center($('app'));
   scrollTo(0, keepScroll ? y : 0);
 }
@@ -621,7 +630,7 @@ function vHome() {
   }
   const other = S.days.filter(d => !show.includes(d));
   return `<div class="date"><h1>${name[0].toUpperCase() + name.slice(1)}</h1><p>${now.toLocaleDateString('sk-SK', { day:'numeric', month:'long' })}</p></div>
-    ${vWeek()}${main}${vStats()}<section class="card" id="cal">${vCal()}</section>
+    ${vWeek()}${main}${vStats()}<section class="card c-teal" id="cal">${vCal()}</section>
     ${other.length ? `<h2 class="h" style="font-size:23px;margin-top:22px">${show.length || doneToday.length ? 'Ostatné tréningy' : 'Tvoje tréningy'}</h2><div class="days">${other.map(dayBtn).join('')}</div>` : ''}`;
 }
 function todayCard(d) {
@@ -661,7 +670,7 @@ function vBars() {
   const m = monday(new Date()), w = Array.from({ length:8 }, (_, i) => { const a = shift(m, (i - 7) * 7), l = within(a, shift(a, 7)); return { a, v:volume(l), n:l.length }; }), max = Math.max(...w.map(x => x.v)), s = w[barAt];
   if (!max) return '';
   const day = d => d.toLocaleDateString('sk-SK', { day:'numeric', month:'numeric' });
-  return `<section class="card" id="bars"><div class="muted sm">Zdvihnutý objem, týždeň ${day(s.a)} až ${day(shift(s.a, 6))}</div><div style="font:800 29px/1.2 var(--num);letter-spacing:-.02em">${Math.round(toU(s.v)).toLocaleString('sk-SK')} ${unit()} <span class="muted" style="font:500 15px/1 GymLog,sans-serif;letter-spacing:0">${plural(s.n, 'tréning', 'tréningy', 'tréningov')}</span></div>
+  return `<section class="card c-blue" id="bars"><div class="muted sm">Zdvihnutý objem, týždeň ${day(s.a)} až ${day(shift(s.a, 6))}</div><div style="font:800 29px/1.2 var(--num);letter-spacing:-.02em">${Math.round(toU(s.v)).toLocaleString('sk-SK')} ${unit()} <span class="muted" style="font:500 15px/1 GymLog,sans-serif;letter-spacing:0">${plural(s.n, 'tréning', 'tréningy', 'tréningov')}</span></div>
     <div class="bars">${w.map((x, i) => `<button data-act="bar" data-i="${i}" aria-pressed="${i === barAt}" aria-label="Týždeň od ${day(x.a)}: ${Math.round(toU(x.v))} ${unit()}"><i style="height:calc((100% - 26px) * ${(x.v / max).toFixed(3)})"></i><span>${x.a.getDate()}.${x.a.getMonth() + 1}.</span></button>`).join('')}</div></section>`;
 }
 /* ---- Kalendár ---- */
@@ -681,7 +690,7 @@ function vCal() {
   }
   return `<div class="calh"><button class="icb" data-act="calMove" data-d="-1" aria-label="Predchádzajúci mesiac">${ic('back')}</button><b>${t[0].toUpperCase() + t.slice(1)}</b><button class="icb" data-act="calMove" data-d="1" aria-label="Ďalší mesiac">${ic('next')}</button></div>
     <div class="cal">${WD.map(x => `<span>${x}</span>`).join('')}${cells}</div>
-    <div class="key"><span><i style="background:linear-gradient(135deg,#4d8dff,#9a74ff)"></i>Cvičil si</span><span><i style="box-shadow:inset 0 0 0 2px #4d8dff"></i>V pláne</span><span><i>×</i>Vynechané</span></div>
+    <div class="key"><span><i class="kd c-pink"></i>Cvičil si</span><span><i style="box-shadow:inset 0 0 0 2px #4d8dff"></i>V pláne</span><span><i>×</i>Vynechané</span></div>
     <p class="muted sm" style="margin:8px 4px 2px">V tomto mesiaci: ${plural(count, 'deň', 'dni', 'dní')} s tréningom</p>`;
 }
 function calSheet(k) {
@@ -740,9 +749,13 @@ const BACK = {
 };
 const MIRROR = 'matrix(-1 0 0 1 200 0)';
 const both = html => `<g>${html}</g><g transform="${MIRROR}">${html}</g>`;
-document.body.insertAdjacentHTML('afterbegin', `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+/* Prechody jednotlivých farieb: ružová do oranžovej, fialová do ružovej, zelená do limetkovej... */
+const PAL = { blue:['#2f7bff', '#25e0ff'], violet:['#8a55ff', '#ff6bf5'], green:['#00cf7a', '#c9ff3d'], orange:['#ff5a1f', '#ffc02e'], teal:['#00cfc0', '#4aa8ff'], yellow:['#ffc400', '#ff8a2b'], pink:['#ff3d85', '#ffa552'], steel:['#9fb0d0', '#e3eaf8'] };
+document.body.insertAdjacentHTML('afterbegin', `<svg class="pg" aria-hidden="true"><rect class="z" width="100%" height="100%"/><rect class="b" width="100%" height="100%"/><rect class="a" width="100%" height="100%"/></svg><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
   <linearGradient id="sh" x1="0" y1="0" x2=".6" y2="1"><stop stop-color="#ccd3e4"/><stop offset="1" stop-color="#98a1bc"/></linearGradient>
-  <linearGradient id="hi" x1="0" y1="0" x2=".6" y2="1"><stop stop-color="#fff" stop-opacity=".38"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#141723" stop-opacity=".25"/></linearGradient></defs>
+  <linearGradient id="hi" x1="0" y1="0" x2=".6" y2="1"><stop stop-color="#fff" stop-opacity=".38"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#141723" stop-opacity=".25"/></linearGradient>
+  ${Object.entries(PAL).map(([k, [a, b]]) => `<linearGradient id="g-${k}" x1="0" y1=".15" x2="1" y2=".85"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>
+  <radialGradient id="r1-${k}" cx=".95" cy="0" r=".62"><stop stop-color="${a}" stop-opacity=".72"/><stop offset="1" stop-color="${a}" stop-opacity="0"/></radialGradient><radialGradient id="r2-${k}" cx="0" cy=".04" r=".55"><stop stop-color="${b}" stop-opacity=".34"/><stop offset="1" stop-color="${b}" stop-opacity="0"/></radialGradient>`).join('')}</defs>
   ${[['bf', FRONT], ['bb', BACK]].map(([id, m]) => `<symbol id="${id}" viewBox="0 0 200 400">${both(`<path class="sk" d="${OUTLINE}"/>${Object.values(m).map(d => `<path class="ms" d="${d}"/>`).join('')}`)}</symbol>`).join('')}</svg>`);
 /* Partia: svaly, ktoré sa zafarbia spredu (f) a zozadu (b) */
 const MUS = {
@@ -765,7 +778,7 @@ function fig(keys) {
   };
   return `<svg class="fg" viewBox="36 2 262 394" aria-hidden="true">${side('f')}<g transform="translate(134 0)">${side('b')}</g></svg>`;
 }
-const legend = keys => `<div class="legend2">${keys.filter(k => HUE[k]).map(k => `<span><i style="background:${HUE[k]}"></i>${PART[k] || k}</span>`).join('')}</div>`;
+const legend = keys => `<div class="legend2">${keys.filter(k => HUE[k]).map(k => `<span><svg width="13" height="13" viewBox="0 0 13 13" aria-hidden="true"><circle cx="6.5" cy="6.5" r="6.5" fill="${HUE[k]}"/></svg>${PART[k] || k}</span>`).join('')}</div>`;
 const stage = keys => `<div class="stage">${fig(keys)}<p><span>Spredu</span><span>Zozadu</span></p></div>`;
 const GROUP_BY = new Map(Object.entries(CATALOG).flatMap(([g, l]) => l.map(n => [n.replace('*', '').toLocaleLowerCase('sk'), g])));
 const groupName = name => GROUP_BY.get(name.toLocaleLowerCase('sk')) || Object.values(S.exercises).find(e => sameName(e.name, name))?.g || null;
@@ -1106,8 +1119,7 @@ FORMS.ses = f => {
 
 /* ---- Nastavenia, export, import ---- */
 function settingsSheet() {
-  sheet('Nastavenia a záloha', `<button class="toggle" role="switch" data-act="autoRest" aria-checked="${S.settings.autoRest}"><span class="grow">Spustiť pauzu po zapísaní série<br><span class="muted sm">Použije poslednú zvolenú dĺžku, teraz ${clock(S.settings.rest)}</span></span><i></i></button>
-    <h3 style="font:800 20px var(--num);margin:16px 0 4px">Záloha dát</h3><p class="muted sm">Dáta sú len v tomto telefóne. Občas si ich exportuj, vymazaním dát prehliadača by si o ne prišiel.</p>
+  sheet('Nastavenia a záloha', `<h3 style="font:800 20px var(--num);margin:16px 0 4px">Záloha dát</h3><p class="muted sm">Dáta sú len v tomto telefóne. Občas si ich exportuj, vymazaním dát prehliadača by si o ne prišiel.</p>
     <button class="btn main wide" data-act="export">${ic('down', 20)}Export JSON</button><button class="btn wide" data-act="import">${ic('upl', 20)}Import JSON</button>
     ${localStorage.getItem(KEY_BACKUP) ? '<button class="btn wide line" data-act="restore">Vrátiť dáta spred posledného importu</button>' : ''}
     <button class="btn red wide" data-act="wipe">${ic('bin', 20)}Vymazať všetky dáta</button>`);
@@ -1134,87 +1146,7 @@ async function importFile(file) {
   view = { tab:'history', day:null }; closeSheet(); render(); toast('Dáta sú naimportované.');
 }
 
-/* ==================== 6. ČASOVAČ ==================== */
-let T = null, tick = null, audio = null, wake = null, doneAt = 0;   // T = { total, end } alebo { total, left } pri pozastavení
-try { const x = JSON.parse(localStorage.getItem(KEY_TIMER)); if (x && x.total > 0 && x.total <= 3600 && (x.end > Date.now() || (x.left > 0 && x.left <= 3600))) T = x; } catch (_) {}
-const left = () => !T ? 0 : T.end ? Math.max(0, Math.ceil((T.end - Date.now()) / 1000)) : T.left;
-
-function unlockAudio() {   // zvuk treba povoliť dotykom, preto sa volá pri spustení
-  try { audio ??= new (window.AudioContext || window.webkitAudioContext)(); if (audio.state !== 'running') audio.resume(); } catch (_) {}
-}
-function beep() {
-  try {
-    [[0, 880], [.22, 880], [.44, 1320]].forEach(([at, f]) => {
-      const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + at;
-      o.type = 'triangle'; o.frequency.value = f; o.connect(g).connect(audio.destination);
-      g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.7, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + (at > .4 ? .55 : .17));
-      o.start(t); o.stop(t + .6);
-    });
-  } catch (_) {}
-}
-async function keepAwake(on) {   // displej počas pauzy nezhasne, inak by Android časovač uspal
-  try {
-    if (on && !wake && document.visibilityState === 'visible') {
-      wake = await navigator.wakeLock.request('screen'); wake.onrelease = () => { wake = null; };
-      if (!T?.end) wake.release();
-    } else if (!on && wake) await wake.release();
-  } catch (_) {}
-}
-function setTimer(t) {
-  T = t; if (t) doneAt = 0;
-  try { t ? localStorage.setItem(KEY_TIMER, JSON.stringify(t)) : localStorage.removeItem(KEY_TIMER); } catch (_) {}
-  clearInterval(tick); if (t?.end) tick = setInterval(tickTimer, 200);
-  keepAwake(!!t?.end); view.tab === 'timer' ? render(true) : drawTimer();
-}
-function startTimer(sec, remember) {
-  unlockAudio(); if (remember) { S.settings.rest = sec; save(); }
-  setTimer({ total:sec, end:Date.now() + sec * 1000 });
-}
-function tickTimer() {
-  if (T?.end && T.end <= Date.now()) {
-    setTimer(null); doneAt = Date.now(); beep(); navigator.vibrate?.([300, 120, 300, 120, 500]);
-    drawTimer(); setTimeout(drawTimer, 5200);
-  } else drawTimer();
-}
-const ring = (r, sw, p, size) => { const c = 2 * Math.PI * r; return `<circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="currentColor" stroke-opacity=".18" stroke-width="${sw}"/><circle class="prog" cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="${size > 50 ? 'url(#tg)' : '#2450b8'}" stroke-width="${sw}" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - p)}" style="transition:stroke-dashoffset .25s linear"/>`; };
-const part = () => T ? Math.min(1, (T.end ? (T.end - Date.now()) / 1000 : T.left) / T.total) : 0;
-
-function vTimer() {
-  const rest = S.settings.rest;
-  return `<div class="ring"><svg viewBox="0 0 300 300"><defs><linearGradient id="tg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#4d8dff"/><stop offset=".5" stop-color="#9a74ff"/><stop offset="1" stop-color="#ff7a3d"/></linearGradient></defs>${ring(132, 24, part(), 300)}</svg>
-    <div class="mid"><span class="big" id="tnum">${clock(T ? left() : rest)}</span><span class="muted" id="tlab"></span></div></div>
-    ${T ? `<div class="row" style="margin-bottom:18px"><button class="btn big" data-act="tadd" data-d="-15" aria-label="Uber 15 sekúnd">−15</button><button class="btn main big grow" data-act="tpause">${T.end ? 'Pozastaviť' : 'Pokračovať'}</button><button class="btn big" data-act="tadd" data-d="15" aria-label="Pridaj 15 sekúnd">+15</button></div><button class="btn ghost wide" style="margin-bottom:14px" data-act="tstop">Zrušiť pauzu</button>`
-      : `<button class="btn main big wide" style="margin-bottom:18px" data-act="tgo" data-s="${rest}">Spustiť ${clock(rest)}</button>`}
-    <div class="presets">${[60, 90, 120, 180].map(s => `<button class="btn" data-act="tgo" data-s="${s}">${s} s</button>`).join('')}</div>
-    <form class="card" data-form="custom"><div class="fld" style="margin-bottom:6px"><span>Vlastný čas</span></div><div class="row"><input class="inp num" name="m" inputmode="numeric" maxlength="2" aria-label="Minúty" placeholder="min" style="text-align:center"><b>:</b><input class="inp num" name="s" inputmode="numeric" maxlength="3" aria-label="Sekundy" placeholder="s" style="text-align:center"><button class="btn main" style="min-height:54px">Spustiť</button></div></form>
-    <p class="muted sm" style="padding:0 4px">Počas pauzy ostane displej zapnutý. Ak telefón zamkneš, signál môže prísť neskôr.</p>`;
-}
-FORMS.custom = f => {
-  const n = v => v.trim() === '' ? 0 : /^\d+$/.test(v.trim()) ? Number(v) : NaN, s = n(f.m.value) * 60 + n(f.s.value);
-  if (!(s >= 5 && s <= 3600)) return toast('Zadaj čas od 5 sekúnd do 60 minút.');
-  document.activeElement?.blur(); startTimer(s, true);
-};
-function drawTimer() {
-  const fab = $('fab'), fresh = doneAt && Date.now() - doneAt < 5000;
-  fab.hidden = view.tab === 'timer';
-  const mode = T ? 'run' : fresh ? 'done' : 'idle';
-  if (fab.dataset.m !== mode) {
-    fab.dataset.m = mode; fab.classList.toggle('fin', mode === 'done');
-    fab.innerHTML = mode === 'run' ? `<svg width="42" height="42" viewBox="0 0 42 42" style="transform:rotate(-90deg)">${ring(17, 6, 1, 42)}</svg><b></b>` : mode === 'done' ? `${ic('ok')}<b>Pokračuj</b>` : ic('time', 28);
-    fab.setAttribute('aria-label', mode === 'run' ? 'Beží pauza, otvoriť časovač' : 'Spustiť pauzu');
-  }
-  fab.classList.toggle('run', mode !== 'idle');
-  if (mode === 'idle' && !(view.tab === 'train' && curDay() && !S.settings.autoRest)) fab.hidden = true;   // pauza sa spustí sama
-  if (T) { fab.querySelector('b').textContent = clock(left()); fab.querySelector('.prog').style.strokeDashoffset = 2 * Math.PI * 17 * (1 - part()); }
-  if (view.tab === 'timer' && $('tnum')) {
-    $('tnum').textContent = clock(T ? left() : fresh ? 0 : S.settings.rest);
-    $('tlab').textContent = T ? (T.end ? 'do ďalšej série' : 'pozastavené') : fresh ? 'Pauza skončila' : 'dĺžka pauzy';
-    document.querySelector('.ring .prog').style.strokeDashoffset = 2 * Math.PI * 132 * (1 - (T ? part() : fresh ? 0 : 1));
-    document.querySelector('.ring').classList.toggle('fin', !!fresh);
-  }
-}
-
-/* ==================== 7. AKCIE ==================== */
+/* ==================== 6. AKCIE ==================== */
 const move = (list, i, d) => { const j = i + d; if (j >= 0 && j < list.length) [list[i], list[j]] = [list[j], list[i]]; };
 const A = {
   tab(el) {
@@ -1232,10 +1164,6 @@ const A = {
   close: closeSheet,
   unit(el) { S.settings.unit = el.dataset.u; save(); render(true); },
   settings: settingsSheet,
-  fab() {
-    if (T) { view.tab = 'timer'; return render(); }
-    sheet('Pauza medzi sériami', `<div class="presets">${[60, 90, 120, 180].map(s => `<button class="btn" data-act="tgo" data-s="${s}">${s} s</button>`).join('')}</div><button class="btn wide line" data-act="tcustom">Vlastný čas</button>`);
-  },
 
   /* tréning */
   openEx(el) { const id = el.dataset.ex; if (P?.ex === id && S.settings.guide) return; P?.ex === id ? P = null : openEx(id); render(true); if (P) showEx(id); },
@@ -1258,7 +1186,6 @@ const A = {
     if (P.edit !== null) { list[P.edit] = set; openEx(P.ex); save(); return render(true); }
     if (list.length >= 30) return toast('Viac ako 30 sérií sa zapísať nedá.');
     list.push(set); P.more = false; setSkip(day, P.ex, false); save(); navigator.vibrate?.(25);
-    if (S.settings.autoRest) startTimer(S.settings.rest);
     render(true); $('x-' + item.ex).querySelector('.done button:last-of-type')?.classList.add('just'); showEx(item.ex);
   },
   more() { P.more = true; render(true); },
@@ -1276,7 +1203,7 @@ const A = {
     S.sessions.push(ses); S.sessions.sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0); delete S.drafts[day.id]; delete S.skips[day.id];
     if (!save()) { S = old; cache = null; return; }
     navigator.vibrate?.([30, 50, 60]);
-    P = null; if (T) setTimer(null);
+    P = null;
     render();
     const st = entries.map(e => [e, statusOf(e.ex, ses.id)]), pr = st.filter(x => x[1].pr).length;
     const vol = volume([ses]);
@@ -1357,7 +1284,6 @@ async starter() {
     if (!await ask('Zmazať tréning?', 'Výkony z neho zmiznú aj z grafov a rekordov.', [['ok', 'Zmazať tréning', 'red']])) return;
     const old = snapshot(); S.sessions = S.sessions.filter(s => s.id !== form.id); save(); closeSheet(); render(true); toast('Tréning zmazaný.', old);
   },
-  autoRest() { S.settings.autoRest = !S.settings.autoRest; save(); dlg.querySelector('.toggle').setAttribute('aria-checked', S.settings.autoRest); },
   export: exportData, import: () => $('file').click(),
   async restore() {
     if (!await ask('Vrátiť pôvodné dáta?', 'Súčasné dáta sa nahradia tými, ktoré si mal pred posledným importom.', [['ok', 'Vrátiť', 'main']])) return;
@@ -1367,20 +1293,17 @@ async starter() {
   async wipe() {
     if (!await ask('Vymazať všetky dáta?', 'Zmaže sa plán aj celá história. Najprv si radšej urob Export JSON.', [['ok', 'Vymazať všetko', 'red']])) return;
     const old = snapshot(); S = blank(); S.settings.seeded = true; view = { tab:'train', day:null }; save(); closeSheet(); render(); toast('Dáta vymazané.', old);
-  },
-
-  /* časovač */
-  tgo(el) { startTimer(Number(el.dataset.s), true); closeSheet(); },
-  tcustom() { closeSheet(); view.tab = 'timer'; render(); document.querySelector('[data-form=custom] [name=m]').focus(); },
-  tstop: () => setTimer(null),
-  tpause() { unlockAudio(); setTimer(T.end ? { total:T.total, left:Math.max(1, left()) } : { total:T.total, end:Date.now() + T.left * 1000 }); },
-  tadd(el) {
-    const n = Math.min(3600, left() + Number(el.dataset.d)); if (n <= 0) return setTimer(null);
-    const total = Math.max(T.total, n); setTimer(T.end ? { total, end:Date.now() + n * 1000 } : { total, left:n });
   }
 };
 
-/* ==================== 8. UDALOSTI ==================== */
+/* Každej farebnej ploche dokreslí SVG pozadie, aj po prekreslení obrazovky */
+const PAINT = '.go,.legend2 span,.mus .cntr:not(.full),.seg button,.top,.bars i,.steps i,.week i,.btn.main,.whead,.today header,.win,.mus.solid,.cal .did,.week .did i,.sw button,.steps .fin i,.cntr.full,.plan-h,.key .kd,.plate,.card,.rest,.empty,.day,.st,.stat,.mus:not(.solid),dialog,.today,.btn:not(.main):not(.ghost):not(.line),.wbox,.strip button,.inpw,.wd button,.cnt,nav,nav button,.b-pr';
+function paintAll() {
+  for (const el of document.querySelectorAll(PAINT)) if (!el.querySelector(':scope>.bx')) el.insertAdjacentHTML('afterbegin', '<svg class="bx" aria-hidden="true"><rect width="100%" height="100%"/><rect class="t" width="100%" height="100%"/></svg>');
+}
+new MutationObserver(paintAll).observe(document.body, { childList:true, subtree:true });
+
+/* ==================== 7. UDALOSTI ==================== */
 document.addEventListener('click', e => {
   if (e.target === dlg) return closeSheet();         // ťuknutie mimo okna
   const el = e.target.closest('[data-act]');
@@ -1401,7 +1324,7 @@ addEventListener('popstate', e => { closeSheet(); view.day = e.state?.day && S.d
 addEventListener('storage', e => { if (e.key === KEY && e.newValue) { S = load(); cache = null; render(true); } });
 let shown = dkey(new Date());
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible' && shown !== dkey(new Date())) { shown = dkey(new Date()); calAt = null; if (!dlg.open && view.tab === 'train' && !view.day) render(); } if (document.visibilityState === 'visible' && T?.end) { tickTimer(); keepAwake(true); } });
+  if (document.visibilityState === 'visible' && shown !== dkey(new Date())) { shown = dkey(new Date()); calAt = null; if (!dlg.open && view.tab === 'train' && !view.day) render(); } });
 
 /* Hotový plán: rovnaké dni, farby, cviky aj poradie ako na ukážke. Všetko sa dá zmeniť alebo zmazať. */
 const STARTER = [
@@ -1421,13 +1344,13 @@ function addStarter() {
   S.settings.seeded = true; save(); return n;
 }
 
-/* ==================== 9. ŠTART ==================== */
+/* ==================== 8. ŠTART ==================== */
 S = load();
 if (!S.days.length && !S.sessions.length && !S.settings.seeded && !localStorage.getItem(KEY_BAD)) addStarter();
 if (history.state?.day && S.days.some(d => d.id === history.state.day)) view.day = history.state.day;
 if (curDay()) { const d = curDay(); openEx(nextEx(d)); }
 render();
-if (T?.end) { tick = setInterval(tickTimer, 200); keepAwake(true); }
+try { localStorage.removeItem('gymlog.timer'); } catch (_) {}   // zvyšok po zrušenom časovači
 navigator.storage?.persist?.().catch(() => {});        // požiada prehliadač, aby dáta sám nemazal
 if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => e.data === 'update' && toast('Je tu nová verzia.', () => location.reload(), 'Obnoviť'));
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { updateViaCache:'none' }).catch(() => {});
