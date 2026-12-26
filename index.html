@@ -5,30 +5,34 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>GymLog</title>
 <meta name="description" content="Tréningový denník: série, váhy, e1RM, progres a časovač páuz. Funguje aj offline.">
-<meta name="theme-color" content="#171a21">
+<meta name="theme-color" content="#11131b">
 <meta name="color-scheme" content="dark">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="GymLog">
+<link rel="preload" href="font.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
+/* Archivo (SIL Open Font License), jeden súbor: bežný rez na text, rozšírený na nadpisy a čísla */
+@font-face{font-family:"GymLog";src:url(font.woff2) format("woff2");font-weight:400 900;font-stretch:100%;font-display:swap}
+@font-face{font-family:"GymLog Num";src:url(font.woff2) format("woff2");font-weight:400 900;font-stretch:114%;font-display:swap}
 /* ---------- Základ ---------- */
 :root{
-  --bg:#171a21; --card:#21252f; --raise:#2c313d; --line:#3a4150;
-  --text:#f3f5f9; --muted:#aab2c2; --ink:#10131a;
+  --bg:#11131b; --card:#1c1f2b; --raise:#292d3d; --line:#373c50;
+  --text:#f3f5f9; --muted:#a9b0c6; --ink:#0c0e15;
   --up:#4ade80; --same:#38cfe0; --stag:#ffb13d; --down:#ff7a70;
   --s-weight:#3987e5; --s-e1:#d55181;
-  --c1:#5b95ff; --c2:#7a6bff;
-  --num:"Roboto Condensed","sans-serif-condensed","Arial Narrow","Helvetica Neue",sans-serif;
-  --nav:64px; --safe:env(safe-area-inset-bottom,0px);
+  --c1:#4d8dff; --c2:#37d6ff;
+  --num:"GymLog Num",Roboto,system-ui,sans-serif;
+  --nav:78px; --safe:env(safe-area-inset-bottom,0px);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{background:var(--bg);-webkit-text-size-adjust:100%}
 body{margin:0;min-height:100dvh;background:var(--bg);color:var(--text);
-  font:16px/1.45 Roboto,system-ui,-apple-system,"Segoe UI",sans-serif;overscroll-behavior-y:contain}
+  font:16px/1.45 "GymLog",Roboto,system-ui,-apple-system,"Segoe UI",sans-serif;overscroll-behavior-y:contain}
 button,input{font:inherit;color:inherit}
 button{border:0;background:none;cursor:pointer;touch-action:manipulation;padding:0}
 h1,h2,h3,p,ul{margin:0;padding:0}
@@ -39,23 +43,23 @@ svg{display:block;flex:none}
 .sm{font-size:14px} .grow{flex:1;min-width:0} .row{display:flex;align-items:center;gap:10px}
 
 /* ---------- Farby dní ---------- */
-.c-blue{--c1:#5b95ff;--c2:#7a7bff} .c-violet{--c1:#b287ff;--c2:#dd7dff}
-.c-green{--c1:#52d98a;--c2:#a5e05a} .c-orange{--c1:#ff9a4d;--c2:#ff7a70}
-.c-teal{--c1:#2fc7c9;--c2:#4ab4ff} .c-yellow{--c1:#f3c83c;--c2:#ffa94d}
-.c-pink{--c1:#ff7eb0;--c2:#ff8b7a} .c-steel{--c1:#aab8d0;--c2:#8d9dbb}
+.c-blue{--c1:#4d8dff;--c2:#37d6ff} .c-violet{--c1:#9a74ff;--c2:#f07bff}
+.c-green{--c1:#1fd488;--c2:#c6f24e} .c-orange{--c1:#ff7a3d;--c2:#ffc341}
+.c-teal{--c1:#1fd3c3;--c2:#5fb2ff} .c-yellow{--c1:#ffcf33;--c2:#ff9a3d}
+.c-pink{--c1:#ff5f95;--c2:#ffa26b} .c-steel{--c1:#9fb0d0;--c2:#d5def0}
 
 /* ---------- Horná lišta ---------- */
 .top{position:sticky;top:0;z-index:5;background:var(--bg);
   padding:calc(env(safe-area-inset-top,0px) + 8px) 14px 8px;display:flex;align-items:center;gap:8px;
   max-width:640px;margin:auto}
-.brand{font:700 25px/1 var(--num);flex:1;display:flex;align-items:center;gap:9px}
+.brand{font:800 25px/1 var(--num);flex:1;display:flex;align-items:center;gap:9px}
 .seg{display:flex;background:var(--card);border-radius:14px;padding:4px}
 .seg button{min-width:44px;height:40px;padding:0 12px;border-radius:11px;color:var(--muted);font-weight:600;transition:background .18s,color .18s}
 .seg button[aria-pressed=true]{background:var(--raise);color:var(--text)}
 .icb{width:48px;height:48px;display:grid;place-items:center;border-radius:14px;color:var(--muted)}
 .icb:active{background:var(--raise)}
 main{max-width:640px;margin:auto;padding:8px 12px calc(var(--nav) + var(--safe) + 104px)}
-.h{font:700 30px/1.1 var(--num);margin:6px 4px 14px}
+.h{font:800 30px/1.1 var(--num);margin:6px 4px 14px}
 
 /* ---------- Tlačidlá ---------- */
 .btn{min-height:52px;padding:0 18px;border-radius:16px;background:var(--raise);font-weight:600;
@@ -79,20 +83,20 @@ main{max-width:640px;margin:auto;padding:8px 12px calc(var(--nav) + var(--safe) 
 .day{width:100%;text-align:left;display:flex;align-items:center;gap:15px;padding:17px 14px 17px 16px;border-radius:22px;
   background:linear-gradient(100deg,color-mix(in srgb,var(--c1) 24%,var(--card)),var(--card) 72%);transition:transform .14s}
 .day:active{transform:scale(.98)}
-.day b{display:block;font:700 23px/1.15 var(--num);overflow-wrap:anywhere}
+.day b{display:block;font:800 23px/1.15 var(--num);overflow-wrap:anywhere}
 .tag{display:inline-block;padding:3px 9px;border-radius:8px;background:var(--c1);color:var(--ink);font-size:13px;font-weight:700;margin-top:6px}
 
 /* ---------- Úvod: dnešok a kalendár ---------- */
-.date{margin:4px 4px 14px} .date h1{font:700 38px/1.05 var(--num)} .date p{color:var(--muted);font-size:17px;margin-top:2px}
+.date{margin:4px 4px 14px} .date h1{font:800 38px/1.05 var(--num)} .date p{color:var(--muted);font-size:17px;margin-top:2px}
 .today{background:var(--card);border-radius:24px;overflow:hidden;margin-bottom:12px}
 .today header{background:linear-gradient(100deg,var(--c1),var(--c2));color:var(--ink);padding:15px 18px 16px}
-.today header h2{font:700 29px/1.1 var(--num);overflow-wrap:anywhere} .today header p{font-weight:500;margin-top:3px}
+.today header h2{font:800 29px/1.1 var(--num);overflow-wrap:anywhere} .today header p{font-weight:500;margin-top:3px}
 .today .in{padding:4px 14px 14px}
 .tx{display:flex;gap:12px;align-items:baseline;padding:11px 4px;border-bottom:1px solid var(--line)}
 .tx:last-of-type{border-bottom:0}
-.tx b{display:block;font-weight:600;overflow-wrap:anywhere} .tx>span:last-child{font:700 17px/1.2 var(--num);white-space:nowrap}
-.rest{padding:20px 18px;background:var(--card);border-radius:24px;margin-bottom:12px} .rest h2{font:700 27px/1.15 var(--num);margin-bottom:5px} .rest .btn{margin-top:14px}
-.calh{display:flex;align-items:center} .calh b{flex:1;text-align:center;font:700 21px/1 var(--num)}
+.tx b{display:block;font-weight:600;overflow-wrap:anywhere} .tx>span:last-child{font:800 17px/1.2 var(--num);white-space:nowrap}
+.rest{padding:20px 18px;background:var(--card);border-radius:24px;margin-bottom:12px} .rest h2{font:800 27px/1.15 var(--num);margin-bottom:5px} .rest .btn{margin-top:14px}
+.calh{display:flex;align-items:center} .calh b{flex:1;text-align:center;font:800 21px/1 var(--num)}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;padding:0 2px;text-align:center}
 .cal>span{color:var(--muted);font-size:13px;padding:6px 0}
 .cal button{position:relative;height:46px;width:100%;min-width:0;padding:0;border-radius:13px;font:500 17px/1 var(--num)}
@@ -106,23 +110,23 @@ main{max-width:640px;margin:auto;padding:8px 12px calc(var(--nav) + var(--safe) 
 .wd button{height:50px;border-radius:14px;background:var(--raise);font-weight:600}
 .wd button[aria-pressed=true]{background:var(--text);color:var(--ink)}
 .srow{display:grid;grid-template-columns:36px 1fr;align-items:center;gap:8px;border-top:1px solid var(--line);padding:7px 0}
-.srow>b{font:700 18px var(--num)} .srow .strip{margin:0 -16px 0 0;padding:3px 16px 3px 3px}
+.srow>b{font:800 18px var(--num)} .srow .strip.strip{margin:0 -16px 0 0;padding:3px 16px 3px 3px}
 
 /* ---------- Prázdny stav ---------- */
 .empty{text-align:center;padding:44px 18px;background:var(--card);border-radius:24px}
 .empty .stack{display:flex;justify-content:center;margin-bottom:22px}
 .empty .plate{width:66px;height:66px;margin:0 -9px}
-.empty h2{font:700 26px/1.15 var(--num);margin-bottom:8px}
+.empty h2{font:800 26px/1.15 var(--num);margin-bottom:8px}
 .empty p{color:var(--muted);max-width:34ch;margin:0 auto 22px}
 
 /* ---------- Tréning ---------- */
 .whead{display:flex;align-items:center;gap:6px;margin:2px 0 14px;padding:10px 14px 10px 4px;border-radius:20px;
   background:linear-gradient(100deg,var(--c1),var(--c2));color:var(--ink)}
-.whead .icb{color:var(--ink)} .whead h1{font:700 26px/1.1 var(--num);overflow-wrap:anywhere}
+.whead .icb{color:var(--ink)} .whead h1{font:800 26px/1.1 var(--num);overflow-wrap:anywhere}
 .card{background:var(--card);border-radius:22px;padding:14px 12px;margin-bottom:12px}
 .badges{display:flex;flex-wrap:wrap;gap:6px;padding:9px 4px 0;min-height:39px}
 .badges:empty{display:none}
-.bdg{display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 11px;border-radius:10px;font:700 15px/1 var(--num);white-space:nowrap;
+.bdg{display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 11px;border-radius:10px;font:800 15px/1 var(--num);white-space:nowrap;
   color:var(--b);background:color-mix(in srgb,var(--b) 17%,transparent)}
 .b-up{--b:var(--up)} .b-same{--b:var(--same)} .b-stag{--b:var(--stag)} .b-down{--b:var(--down)} .b-first{--b:#c3cad8}
 .b-pr{background:linear-gradient(100deg,#4ade80,#a5e05a);color:var(--ink)}
@@ -133,30 +137,28 @@ main{max-width:640px;margin:auto;padding:8px 12px calc(var(--nav) + var(--safe) 
 .exh{display:flex;align-items:center;gap:4px}
 .exmain{flex:1;min-width:0;display:flex;align-items:center;gap:13px;text-align:left;min-height:56px}
 .exmain b{display:block;font-size:18px;line-height:1.25;overflow-wrap:anywhere}
-.cntr{width:48px;height:48px;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--raise);color:var(--muted);font:700 17px/1 var(--num)}
+.cntr{width:48px;height:48px;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--raise);color:var(--muted);font:800 17px/1 var(--num)}
 .cntr.part{box-shadow:inset 0 0 0 3px var(--c1);color:var(--text)}
 .cntr.full{background:linear-gradient(135deg,var(--c1),var(--c2));color:var(--ink)}
 .done{display:flex;flex-wrap:wrap;gap:7px;padding:10px 0 0 61px}
 .done:empty{display:none}
-.card.open .done{padding-left:4px}
-.done button{min-height:44px;padding:0 13px;border-radius:13px;font:700 17px/1 var(--num);background:color-mix(in srgb,var(--c1) 20%,var(--raise))}
+.done button{min-height:44px;padding:0 13px;border-radius:13px;font:800 17px/1 var(--num);background:color-mix(in srgb,var(--c1) 20%,var(--raise))}
 .done button[aria-pressed=true]{box-shadow:0 0 0 2.5px var(--text)}
-.card .badges{padding-left:61px} .card.open .badges{padding-left:4px}
 .panel{animation:setin .22s ease-out;padding-top:6px}
 .lab{display:flex;justify-content:space-between;align-items:baseline;color:var(--muted);font-size:14px;margin:14px 4px 8px}
 .wbox{display:grid;grid-template-columns:62px 1fr 62px;height:62px;border-radius:18px;background:var(--raise);overflow:hidden;margin-bottom:8px}
 .wbox button{font-size:29px;color:var(--muted)} .wbox button:active{background:var(--line);color:var(--text)}
 .wbox label{display:flex;align-items:center;justify-content:center;gap:7px;min-width:0}
-.wbox input{width:4.2ch;field-sizing:content;min-width:2ch;max-width:6ch;border:0;background:none;padding:0;text-align:right;font:700 33px/1 var(--num);border-radius:8px}
+.wbox input{width:4.2ch;field-sizing:content;min-width:2ch;max-width:6ch;border:0;background:none;padding:0;text-align:right;font:800 33px/1 var(--num);border-radius:8px}
 .strip{position:relative;display:flex;gap:7px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;margin:0 -12px;padding:3px 12px}
 .strip::-webkit-scrollbar{display:none}
-.db .strip{margin:0 -16px;padding:3px 16px}
-.strip button{flex:none;min-width:54px;height:52px;padding:0 10px;border-radius:15px;background:var(--raise);font:700 20px/1 var(--num);transition:background .15s}
+.db .strip.strip{margin:0 -16px;padding:3px 16px}
+.strip button{flex:none;min-width:54px;height:52px;padding:0 10px;border-radius:15px;background:var(--raise);font:800 20px/1 var(--num);transition:background .15s}
 .strip.txt button{font:600 15px/1 inherit;font-family:inherit;padding:0 15px;height:46px}
 .strip button[aria-pressed=true]{background:linear-gradient(120deg,var(--c1),var(--c2));color:var(--ink)}
 .panel>.btn,.setup>.btn{margin-top:10px} .panel>.btn.main,.setup>.btn.main{margin-top:16px}
 .prow{width:100%;min-height:56px;display:flex;align-items:center;gap:10px;text-align:left;padding:6px 4px;border-top:1px solid var(--line)}
-.prow span:first-child{flex:1;overflow-wrap:anywhere} .prow svg{color:var(--muted)} .prow.in svg{color:var(--up)}
+.prow>svg{color:var(--muted)} .prow.in>svg{color:var(--up)}
 #plist{min-height:46dvh;margin-top:8px}
 
 /* ---------- Tréning krok po kroku ---------- */
@@ -173,17 +175,16 @@ main{max-width:640px;margin:auto;padding:8px 12px calc(var(--nav) + var(--safe) 
 
 /* ---------- Plán ---------- */
 .plan-h{display:flex;align-items:center;gap:12px;margin-bottom:8px}
-.plan-h b{font:700 22px/1.15 var(--num);overflow-wrap:anywhere}
+.plan-h b{font:800 22px/1.15 var(--num);overflow-wrap:anywhere}
 .exrow{width:100%;min-height:54px;display:flex;align-items:center;gap:10px;text-align:left;padding:6px 4px;border-top:1px solid var(--line)}
-.exrow span:first-child{flex:1;overflow-wrap:anywhere}
-.exrow svg{color:var(--muted)}
+.exrow>svg{color:var(--muted)}
 
 /* ---------- História ---------- */
 .hs{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;padding:8px 4px;border-top:1px solid var(--line);width:100%;text-align:left;min-height:52px}
 .hs .badges{padding:0;min-height:0;justify-content:flex-end;flex:0 1 auto;max-width:52%}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 12px}
 .stat{background:var(--raise);border-radius:18px;padding:13px 14px}
-.stat b{display:block;font:700 29px/1.15 var(--num)}
+.stat b{display:block;font:800 29px/1.15 var(--num)}
 
 /* ---------- Graf ---------- */
 .legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--muted);margin:0 4px 6px}
@@ -199,12 +200,12 @@ main{max-width:640px;margin:auto;padding:8px 12px calc(var(--nav) + var(--safe) 
 .ring{width:min(76vw,300px);aspect-ratio:1;margin:8px auto 22px;position:relative}
 .ring svg{width:100%;height:100%;transform:rotate(-90deg)}
 .ring .mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
-.ring .big{font:700 clamp(58px,20vw,78px)/1 var(--num);font-variant-numeric:tabular-nums}
+.ring .big{font:800 clamp(58px,20vw,78px)/1 var(--num);font-variant-numeric:tabular-nums}
 .presets{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
-.presets .btn{padding:0;font:700 21px/1 var(--num);min-height:62px}
+.presets .btn{padding:0;font:800 21px/1 var(--num);min-height:62px}
 .fab{position:fixed;z-index:6;right:max(14px,calc(50vw - 306px));bottom:calc(var(--nav) + var(--safe) + 14px);height:60px;min-width:60px;border-radius:30px;
   background:var(--text);color:var(--ink);display:flex;align-items:center;justify-content:center;gap:9px;padding:0 9px;box-shadow:0 8px 24px rgba(8,10,14,.55);animation:pop .3s cubic-bezier(.3,1.5,.5,1)}
-.fab b{font:700 25px/1 var(--num);font-variant-numeric:tabular-nums;padding-right:9px}
+.fab b{font:800 25px/1 var(--num);font-variant-numeric:tabular-nums;padding-right:9px}
 .fab[hidden]{display:none}
 /* Bežiaca pauza je hore, aby nezakrývala zapisovanie */
 .fab.run{top:calc(env(safe-area-inset-top,0px) + 6px);bottom:auto;right:auto;left:max(10px,calc(50vw - 310px));height:52px;min-width:126px}
@@ -217,7 +218,7 @@ nav div{max-width:640px;margin:auto;height:var(--nav);display:grid;grid-template
 nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:13px;color:var(--muted)}
 nav button svg{padding:3px 15px;width:54px;height:30px;border-radius:15px;transition:background .2s}
 nav button[aria-current=page]{color:var(--text);font-weight:600}
-nav button[aria-current=page] svg{background:linear-gradient(100deg,#5b95ff,#b287ff);color:var(--ink)}
+nav button[aria-current=page] svg{background:linear-gradient(100deg,#4d8dff,#9a74ff);color:var(--ink)}
 
 /* ---------- Okná ---------- */
 dialog{border:0;padding:0;color:var(--text);background:var(--card);width:100%;max-width:640px;max-height:92dvh;margin:auto auto 0;border-radius:26px 26px 0 0;overflow:hidden}
@@ -225,7 +226,7 @@ dialog::backdrop{background:rgba(9,11,15,.72)}
 dialog[open]{animation:sheet .24s cubic-bezier(.2,.8,.3,1);display:flex;flex-direction:column}
 @keyframes sheet{from{transform:translateY(60px);opacity:0}}
 .dh{display:flex;align-items:center;gap:8px;padding:12px 8px 6px 18px}
-.dh h2{flex:1;font:700 24px/1.15 var(--num);overflow-wrap:anywhere}
+.dh h2{flex:1;font:800 24px/1.15 var(--num);overflow-wrap:anywhere}
 .db{overflow-y:auto;overscroll-behavior:contain;padding:6px 16px calc(18px + var(--safe))}
 .db>.btn{margin-top:10px}
 .fld{display:block;margin-bottom:16px}
@@ -235,7 +236,7 @@ dialog[open]{animation:sheet .24s cubic-bezier(.2,.8,.3,1);display:flex;flex-dir
 .sw button{height:54px;border-radius:16px;background:linear-gradient(120deg,var(--c1),var(--c2));color:var(--ink);display:grid;place-items:center}
 .sw button[aria-pressed=true]{box-shadow:0 0 0 3px var(--card),0 0 0 6px var(--text)}
 .eset{display:grid;grid-template-columns:26px 1fr 1fr 48px;gap:8px;align-items:center;margin-bottom:8px}
-.eset .inp{text-align:center;font:700 20px/1 var(--num);padding:0 4px}
+.eset .inp{text-align:center;font:800 20px/1 var(--num);padding:0 4px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:-4px 0 16px}
 .chips button{min-height:44px;padding:0 14px;border-radius:13px;background:var(--raise);text-align:left}
 .toggle{display:flex;align-items:center;gap:12px;min-height:56px;width:100%;text-align:left}
@@ -248,6 +249,83 @@ dialog[open]{animation:sheet .24s cubic-bezier(.2,.8,.3,1);display:flex;flex-dir
 .toast:popover-open{display:flex;animation:setin .2s ease-out}
 .toast span{flex:1} .toast button{height:44px;padding:0 14px;font-weight:700;color:#2450b8}
 /* Otvorená klávesnica: uvoľni miesto pre zapisovanie */
+/* ---------- Farebná vrstva ---------- */
+body{background:none}
+body::before{content:"";position:fixed;inset:0 0 auto;height:460px;z-index:-1;pointer-events:none;
+  background:radial-gradient(95% 75% at 92% -8%,color-mix(in srgb,var(--c1) 42%,transparent),transparent 70%),radial-gradient(80% 62% at -6% 4%,color-mix(in srgb,var(--c2) 24%,transparent),transparent 70%)}
+.top{background:color-mix(in srgb,var(--bg) 55%,transparent);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);max-width:none;padding-left:max(14px,calc(50vw - 306px));padding-right:max(10px,calc(50vw - 310px))}
+.brand{font-size:22px} .brand i{width:28px;height:28px;border-radius:50%;background:conic-gradient(#4d8dff 0 19%,transparent 0 20%,#9a74ff 0 39%,transparent 0 40%,#ff7a3d 0 59%,transparent 0 60%,#ffcf33 0 79%,transparent 0 80%,#1fd3c3 0 99%,transparent 0);-webkit-mask:radial-gradient(circle,transparent 45%,#000 47%);mask:radial-gradient(circle,transparent 45%,#000 47%)}
+.seg{background:color-mix(in srgb,var(--raise) 70%,transparent)} .seg button[aria-pressed=true]{background:var(--text);color:var(--ink)}
+.card,.rest,.empty{box-shadow:inset 0 0 0 1px rgba(255,255,255,.055)}
+.card{border-radius:26px;padding:16px 14px} .strip{margin:0 -14px;padding:3px 14px}
+.btn{border-radius:19px} .btn.main{font-weight:800;box-shadow:0 10px 26px -8px color-mix(in srgb,var(--c1) 65%,transparent)}
+.btn.main.big{min-height:64px;border-radius:22px}
+.strip button{border-radius:17px;min-width:58px;height:54px} .strip.txt button{border-radius:23px;padding:0 17px;font-weight:700}
+.wbox{height:78px;border-radius:24px;grid-template-columns:72px 1fr 72px} .wbox input{font-size:44px;letter-spacing:-.02em} .wbox button{font-size:33px;color:var(--c1)}
+.panel .btn.main:active{transform:scale(.95)}
+/* figúrka s partiou */
+.mus{position:relative;flex:none;width:52px;height:52px;border-radius:18px;display:grid;place-items:center;background:color-mix(in srgb,var(--c1) 19%,var(--card));color:var(--c1)}
+.mus svg{width:42px;height:42px} .mus.l{width:62px;height:62px;border-radius:21px} .mus.l svg{width:52px;height:52px}
+.mus.m{width:42px;height:42px;border-radius:14px} .mus.m svg{width:34px;height:34px}
+.mus.solid{background:linear-gradient(135deg,var(--c1),var(--c2));color:var(--ink)} .mus.solid .bod{fill:rgba(12,14,21,.24)}
+.bod{fill:rgba(255,255,255,.17)}
+.mus .cntr{position:absolute;right:-7px;bottom:-6px;width:auto;height:24px;min-width:24px;padding:0 6px;border-radius:12px;font-size:12px;background:var(--text);color:var(--ink);box-shadow:0 0 0 3px var(--card)}
+.mus .cntr.full{background:var(--up);padding:0} .mus .cntr svg{width:16px;height:16px}
+.exmain{min-height:66px;gap:16px} .exmain b{font-weight:750;font-size:19px}
+.done{padding:12px 0 0 78px} .card.open .done,.card.open .badges{padding-left:0} .card .badges{padding-left:78px}
+.done button,.done span{min-height:44px;padding:0 14px;border-radius:15px;font:800 16px/1 var(--num);display:inline-flex;align-items:center}
+.done span{color:var(--muted);box-shadow:inset 0 0 0 1.5px var(--line);font-weight:600}
+.done button.just{animation:pop .4s cubic-bezier(.3,1.7,.5,1)}
+.whead{border-radius:22px;background:linear-gradient(105deg,var(--c1),var(--c2))}
+/* úvod */
+.date{display:flex;align-items:flex-end;justify-content:space-between;margin:2px 4px 14px} .date h1{font-size:37px;letter-spacing:-.02em} .date p{font-weight:500}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:14px}
+.week button{display:grid;justify-items:center;gap:6px;padding:9px 0 8px;border-radius:19px;font-size:13px;color:var(--muted)}
+.week button i{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font:800 15px/1 var(--num);color:var(--text);background:color-mix(in srgb,var(--raise) 75%,transparent)}
+.week .now{background:rgba(255,255,255,.1);color:var(--text);font-weight:700}
+.week .did i{background:linear-gradient(135deg,var(--c1),var(--c2));color:var(--ink)} .week .plan i{box-shadow:inset 0 0 0 2.5px var(--c1)}
+.week .miss i{color:var(--down)}
+.today{border-radius:30px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.055)}
+.today header{position:relative;overflow:hidden;padding:20px 20px 20px;border-radius:30px;
+  background:radial-gradient(70% 90% at 100% 0%,color-mix(in srgb,var(--c2) 80%,#fff),transparent 70%),radial-gradient(90% 120% at 0% 100%,var(--c1),transparent 75%),linear-gradient(120deg,var(--c1),var(--c2))}
+.today header>svg{position:absolute;right:-14px;top:-6px;width:210px;height:210px;color:rgba(12,14,21,.5)} .today header .bod{fill:rgba(12,14,21,.13)}
+.today header h2{position:relative;font-size:32px;line-height:1.04;letter-spacing:-.02em;max-width:72%} .today header p{position:relative;max-width:66%;margin-top:7px;line-height:1.3;font-weight:600}
+.pills{position:relative;display:flex;gap:7px;margin:14px 0 18px} .pills span{background:rgba(12,14,21,.16);border-radius:12px;padding:6px 11px;font-weight:700;font-size:14px}
+.go{position:relative;width:100%;min-height:62px;border-radius:21px;background:var(--ink);color:#fff;font:800 18px/1 var(--num);display:flex;align-items:center;justify-content:center;gap:11px;transition:transform .12s} .go:active{transform:scale(.97)}
+.go svg{fill:currentColor}
+.today .in{padding:8px 14px 8px} .tx{align-items:center;gap:13px;padding:10px 2px} .tx b{font-weight:700}
+.stats3{display:grid;grid-template-columns:1.12fr 1fr;grid-template-rows:1fr 1fr;gap:10px;margin-bottom:12px}
+.st{border-radius:24px;padding:14px 15px;display:flex;flex-direction:column;justify-content:center;background:linear-gradient(140deg,color-mix(in srgb,var(--c1) 30%,var(--card)),color-mix(in srgb,var(--c2) 9%,var(--card)))}
+.st b{font:800 25px/1.1 var(--num);letter-spacing:-.01em} .st span{font-size:14px;color:#c9cfe0;font-weight:500}
+.st.big{grid-row:1/3;align-items:center;gap:9px;text-align:center} .st .rg{position:relative;width:112px;height:112px} .st .rg svg{width:100%;height:100%;transform:rotate(-90deg)} .st .rg b{position:absolute;inset:0;display:grid;place-items:center;font-size:27px}
+.day{border-radius:26px;padding:15px 14px;background:linear-gradient(105deg,color-mix(in srgb,var(--c1) 34%,var(--card)),color-mix(in srgb,var(--c2) 10%,var(--card)));box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)} .day b{font-size:21px}
+.day .muted{color:#c9cfe0}
+.cal .did{border-radius:15px} .rest{border-radius:28px;padding:22px 20px;background:linear-gradient(140deg,color-mix(in srgb,var(--c1) 26%,var(--card)),var(--card))}
+.empty{border-radius:30px;background:linear-gradient(170deg,color-mix(in srgb,var(--c1) 22%,var(--card)),var(--card) 60%)} .empty .stack{gap:9px} .empty h2{font-size:28px;letter-spacing:-.02em}
+.h{letter-spacing:-.02em}
+/* objem po týždňoch */
+.bars{display:grid;grid-template-columns:repeat(8,1fr);gap:7px;height:150px;margin-top:14px}
+.bars button{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:7px;height:100%;font-size:12px;color:var(--muted)}
+.bars span{white-space:nowrap;line-height:19px}
+.bars i{flex:none;width:100%;border-radius:10px 10px 4px 4px;background:color-mix(in srgb,var(--s-weight) 45%,var(--card));min-height:4px;transform-origin:bottom;animation:grow .5s cubic-bezier(.2,.8,.3,1)} .bars [aria-pressed=true] i{background:var(--s-weight)} .bars [aria-pressed=true]{color:var(--text);font-weight:700}
+@keyframes grow{from{transform:scaleY(0)}}
+.prow,.exrow,.hs{gap:13px} .prow{min-height:64px} .prow .grow,.exrow .grow{flex:1;overflow-wrap:anywhere;font-weight:600}
+.exrow{min-height:62px} .hs{align-items:center;padding:10px 2px}
+.card .hs .badges,.hs .badges{padding:0;max-width:60%;flex-shrink:0} .hs .bdg{font:800 13.5px/1 "GymLog",sans-serif;height:28px;padding:0 9px}
+.stat{border-radius:22px;background:linear-gradient(140deg,color-mix(in srgb,var(--c1) 28%,var(--card)),var(--raise))}
+/* menu, okná */
+nav{left:12px;right:12px;bottom:calc(var(--safe) + 10px);max-width:520px;margin:auto;padding:0;border-radius:27px;background:rgba(36,40,56,.84);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),0 14px 34px rgba(5,6,10,.5)}
+nav div{height:64px} nav button{font-size:12px} nav button svg{width:52px;height:30px;padding:3px 14px} nav button[aria-current=page]{font-weight:700} nav button[aria-current=page] svg{background:linear-gradient(105deg,var(--c1),var(--c2))}
+main{padding-bottom:calc(var(--nav) + var(--safe) + 84px)}
+dialog{border-radius:32px 32px 0 0} .dh{padding-top:16px} .dh h2{letter-spacing:-.02em} .inp{border-radius:18px}
+.sw button{border-radius:20px} .wd button{border-radius:17px}
+@supports (field-sizing:content){.wbox input{width:auto}}
+.win{border-radius:26px;padding:20px;margin:2px 0 10px;color:var(--ink);background:radial-gradient(80% 110% at 100% 0%,color-mix(in srgb,var(--c2) 75%,#fff),transparent 70%),linear-gradient(120deg,var(--c1),var(--c2))}
+.win p{font-weight:600} .win div{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px} .win span{font-size:14px;font-weight:600} .win b{display:block;font:800 26px/1.1 var(--num);letter-spacing:-.02em}
+.conf{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:3} .conf i{position:absolute;top:-14px;width:9px;height:15px;border-radius:3px;animation:fall 1.7s cubic-bezier(.3,.2,.6,1) forwards}
+@keyframes fall{to{transform:translate(var(--x),520px) rotate(var(--r));opacity:0}}
+@media (prefers-reduced-motion:reduce){.conf{display:none}}
+@media (max-width:350px){.wbox{grid-template-columns:58px 1fr 58px} .today header h2{font-size:27px} .strip{margin:0 -9px;padding:3px 9px}}
 @media (max-height:480px){body:has(input:focus) :is(nav,.fab){display:none}}
 @media (max-width:350px){main{padding-left:8px;padding-right:8px} .card{padding-left:9px;padding-right:9px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after,::backdrop{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
@@ -322,7 +400,10 @@ function validate(d) {
   out.settings.guide = st.guide !== false;
 
   if (!obj(d.exercises)) fail('Chýba zoznam cvikov');
-  for (const [k, v] of Object.entries(d.exercises)) out.exercises[id(k, 'Cvik')] = { name: str(obj(v) ? v.name : null, 'Cvik') };
+  for (const [k, v] of Object.entries(d.exercises)) {
+    out.exercises[id(k, 'Cvik')] = { name: str(obj(v) ? v.name : null, 'Cvik') };
+    if (typeof v.g === 'string' && has(CATALOG, v.g)) out.exercises[k].g = v.g;
+  }
   const ex = (x, w) => has(out.exercises, id(x, w)) ? x : fail(`${w}: odkazuje na neexistujúci cvik`);
   const color = c => typeof c === 'string' && has(COLORS, c) ? c : 'blue';
 
@@ -471,28 +552,30 @@ const TABS = [['train', 'Dnes', 'dumb'], ['plan', 'Plán', 'plan'], ['history', 
 
 function render(keepScroll) {
   const y = scrollY;
-  $('top').innerHTML = `<div class="brand"><span class="plate s c-blue" aria-hidden="true"></span>GymLog</div>
+  $('top').innerHTML = `<div class="brand"><i aria-hidden="true"></i>GymLog</div>
     <div class="seg" role="group" aria-label="Jednotky">${['kg', 'lbs'].map(u => `<button data-act="unit" data-u="${u}" aria-pressed="${unit() === u}">${u}</button>`).join('')}</div>
     <button class="icb" data-act="settings" aria-label="Nastavenia a záloha">${ic('gear')}</button>`;
   $('nav').innerHTML = TABS.map(([id, name, icon]) => `<button data-act="tab" data-tab="${id}" ${view.tab === id ? 'aria-current="page"' : ''}>${ic(icon)}${name}</button>`).join('');
   const day = S.days.find(d => d.id === view.day);
   $('app').innerHTML = view.tab === 'plan' ? vPlan() : view.tab === 'history' ? vHistory() : view.tab === 'timer' ? vTimer() : day ? vWorkout(day) : vDays();
+  const tone = view.tab === 'train' ? day || S.days.find(dirty) || S.days.find(d => d.wd.includes(wday(new Date()))) : null;
+  document.body.className = `c-${tone?.color || { plan:'violet', history:'teal', timer:'orange' }[view.tab] || 'blue'}`;
   drawTimer();
   center($('app'));
   scrollTo(0, keepScroll ? y : 0);
 }
 
-const emptyArt = `<div class="stack" aria-hidden="true">${['blue', 'violet', 'green', 'orange'].map(c => `<span class="plate c-${c}"></span>`).join('')}</div>`;
+const emptyArt = () => `<div class="stack" aria-hidden="true">${['Hrudník', 'Chrbát', 'Ramená', 'Nohy'].map(g => `<span class="mus solid l c-${GCOL[g]}">${fig([g])}</span>`).join('')}</div>`;
 
 function vDays() {
-  if (!S.days.length) return `<section class="empty">${emptyArt}<h2>Poskladaj si prvý tréning</h2>
+  if (!S.days.length) return `<section class="empty">${emptyArt()}<h2>Poskladaj si prvý tréning</h2>
     <p>Pridaj tréningový deň, vyber mu farbu a priraď cviky, ktoré naozaj cvičíš.</p>
     <button class="btn main big" data-act="dayNew">${ic('plus')}Pridať tréningový deň</button></section>`;
   return vHome();
 }
 const dayBtn = d => {
   const last = S.sessions.findLast(s => s.day === d.id);
-  return `<button class="day c-${d.color}" data-act="openDay" data-id="${d.id}"><span class="plate"></span><span class="grow"><b>${esc(d.name)}</b>
+  return `<button class="day c-${d.color}" data-act="openDay" data-id="${d.id}">${dayTile(d)}<span class="grow"><b>${esc(d.name)}</b>
     <span class="muted sm">${d.wd.length ? d.wd.map(n => WD[n]).join(', ') : 'Bez určeného dňa'}${last ? `, naposledy ${ago(last.date)}` : ''}</span>
     ${dirty(d) ? '<br><span class="tag">Rozpísaný tréning</span>' : ''}</span>${ic('next')}</button>`;
 };
@@ -510,15 +593,49 @@ function vHome() {
     let next = ''; for (let i = 1; i <= 7 && !next; i++) { const d = S.days.filter(x => x.wd.includes((w + i) % 7)); if (d.length) next = `${d.map(x => esc(x.name)).join(' a ')} ${i === 1 ? 'zajtra' : WD_ON[(w + i) % 7]}`; }
     main = `<section class="rest"><h2>Dnes máš voľno</h2><p class="muted">Najbližší tréning: ${next}.</p></section>`;
   }
-  return `<div class="date"><h1>${name[0].toUpperCase() + name.slice(1)}</h1><p>${now.toLocaleDateString('sk-SK', { day:'numeric', month:'long', year:'numeric' })}</p></div>
-    ${main}<section class="card" id="cal">${vCal()}</section>
+  return `<div class="date"><h1>${name[0].toUpperCase() + name.slice(1)}</h1><p>${now.toLocaleDateString('sk-SK', { day:'numeric', month:'long' })}</p></div>
+    ${vWeek()}${main}${vStats()}<section class="card" id="cal">${vCal()}</section>
     ${other.length ? `<h2 class="h" style="font-size:23px;margin-top:22px">${show.length || doneToday.length ? 'Ostatné tréningy' : 'Tvoje tréningy'}</h2><div class="days">${other.map(dayBtn).join('')}</div>` : ''}`;
 }
 function todayCard(d) {
   const last = S.sessions.findLast(s => s.day === d.id), go = dirty(d);
-  return `<section class="today c-${d.color}"><header><h2>${esc(d.name)}</h2><p>${last ? `Naposledy ${ago(last.date)}, ${new Date(last.date).toLocaleDateString('sk-SK', { weekday:'long', day:'numeric', month:'numeric' })}` : 'Tento tréning si ešte necvičil'}</p></header><div class="in">
-    ${d.items.map(i => { const l = hist(i.ex).at(-1); return `<div class="tx"><span class="grow"><b>${esc(exName(i.ex))}</b><span class="muted sm">${l ? `Naposledy ${ago(l.date)}: ${setText(l.best)}` : 'Zatiaľ bez záznamu'}</span></span><span>${logged(d, i.ex).length ? `${logged(d, i.ex).length}/${i.sets}` : pSets(i.sets)}</span></div>`; }).join('') || '<p class="muted" style="padding:14px 4px">Tento deň ešte nemá cviky.</p>'}
-    <button class="btn main big wide" style="margin-top:8px" data-act="openDay" data-id="${d.id}">${!d.items.length ? 'Vybrať cviky' : go ? 'Pokračovať v tréningu' : 'Spustiť tréning'}</button></div></section>`;
+  const n = d.items.reduce((a, i) => a + i.sets, 0);
+  return `<section class="today c-${d.color}"><header>${fig(dayGroups(d))}<h2>${esc(d.name)}</h2><p>${last ? `Naposledy ${ago(last.date)}, ${new Date(last.date).toLocaleDateString('sk-SK', { weekday:'long', day:'numeric', month:'numeric' })}` : 'Tento tréning si ešte necvičil'}</p>
+    <div class="pills">${d.items.length ? `<span>${pEx(d.items.length)}</span><span>${pSets(n)}</span>` : '<span>Zatiaľ bez cvikov</span>'}</div>
+    <button class="go" data-act="openDay" data-id="${d.id}">${d.items.length ? '<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 2.200v13.600a1 1 0 0 0 1.500.900l11-6.800a1 1 0 0 0 0-1.800l-11-6.800A1 1 0 0 0 4 2.200z"/></svg>' : ''}${!d.items.length ? 'Vybrať cviky' : go ? 'Pokračovať v tréningu' : 'Spustiť tréning'}</button></header>
+    ${d.items.length ? `<div class="in">${d.items.map(i => { const l = hist(i.ex).at(-1); return `<div class="tx">${tile(exName(i.ex), 'm')}<span class="grow"><b>${esc(exName(i.ex))}</b><span class="muted sm">${l ? `Naposledy ${ago(l.date)}: ${setText(l.best)}` : 'Zatiaľ bez záznamu'}</span></span><span>${logged(d, i.ex).length ? `${logged(d, i.ex).length}/${i.sets}` : `${i.sets} ×`}</span></div>`; }).join('')}</div>` : ''}</section>`;
+}
+/* ---- Týždeň a štatistiky ---- */
+const monday = d => { const t = new Date(d); return new Date(t.getFullYear(), t.getMonth(), t.getDate() - wday(t)); };
+const shift = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+const volume = list => list.reduce((a, s) => a + s.entries.reduce((b, e) => b + e.sets.reduce((c, x) => c + x.w * x.r, 0), 0), 0);
+const within = (from, to) => S.sessions.filter(s => { const t = new Date(s.date); return t >= from && t < to; });
+const big = kg => { const v = toU(kg); return v >= 10000 ? `${nf(v / 1000, 1)} tis.` : Math.round(v).toLocaleString('sk-SK'); };
+function vWeek() {
+  const m = monday(new Date()), today = dkey(new Date());
+  return `<div class="week">${WD.map((n, i) => {
+    const d = shift(m, i), k = dkey(d), did = sessionsOn(k), plan = plannedOn(d), st = did.length ? 'did' : plan.length ? (k < today ? 'miss' : 'plan') : '', c = did[0]?.color || plan[0]?.color;
+    return `<button class="${st} ${c ? `c-${c}` : ''} ${k === today ? 'now' : ''}" data-act="calDay" data-k="${k}" aria-label="${n} ${d.getDate()}., ${{ did:'odcvičené', miss:'vynechané', plan:'v pláne' }[st] || 'voľno'}">${n}<i>${st === 'did' ? ic('ok', 20) : st === 'miss' ? ic('x', 17) : d.getDate()}</i></button>`;
+  }).join('')}</div>`;
+}
+function vStats() {
+  if (!S.sessions.length) return '';
+  const m = monday(new Date()), now = within(m, shift(m, 7)), done = new Set(now.map(s => dkey(s.date))).size, goal = Math.max(new Set(S.days.flatMap(d => d.wd)).size, 1);
+  // Koľko týždňov po sebe si cvičil; prebiehajúci týždeň sériu ešte neruší.
+  let run = now.length ? 1 : 0; for (let i = 1; within(shift(m, -7 * i), shift(m, -7 * i + 7)).length; i++) run++;
+  const c = 2 * Math.PI * 47, v = volume(now), planned = S.days.some(d => d.wd.length);
+  return `<div class="stats3"><div class="st big c-green"><div class="rg"><svg viewBox="0 0 112 112" aria-hidden="true"><defs><linearGradient id="wg"><stop stop-color="#1fd488"/><stop offset="1" stop-color="#c6f24e"/></linearGradient></defs><circle cx="56" cy="56" r="47" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="13"/>${done ? `<circle cx="56" cy="56" r="47" fill="none" stroke="url(#wg)" stroke-width="13" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - Math.min(1, planned ? done / goal : done / 7))}"/>` : ''}</svg><b>${planned ? `${done}/${goal}` : done}</b></div><span>Tréningy tento týždeň</span></div>
+    <div class="st c-orange"><b>${plural(run, 'týždeň', 'týždne', 'týždňov')}</b><span>cvičíš po sebe</span></div>
+    <div class="st c-violet"><b>${big(v)} ${unit()}</b><span>zdvihnuté tento týždeň</span></div></div>`;
+}
+/* Objem za posledných 8 týždňov; ťuknutím sa ukáže hodnota */
+let barAt = 7;
+function vBars() {
+  const m = monday(new Date()), w = Array.from({ length:8 }, (_, i) => { const a = shift(m, (i - 7) * 7), l = within(a, shift(a, 7)); return { a, v:volume(l), n:l.length }; }), max = Math.max(...w.map(x => x.v)), s = w[barAt];
+  if (!max) return '';
+  const day = d => d.toLocaleDateString('sk-SK', { day:'numeric', month:'numeric' });
+  return `<section class="card" id="bars"><div class="muted sm">Zdvihnutý objem, týždeň ${day(s.a)} až ${day(shift(s.a, 6))}</div><div style="font:800 29px/1.2 var(--num);letter-spacing:-.02em">${Math.round(toU(s.v)).toLocaleString('sk-SK')} ${unit()} <span class="muted" style="font:500 15px/1 GymLog,sans-serif;letter-spacing:0">${plural(s.n, 'tréning', 'tréningy', 'tréningov')}</span></div>
+    <div class="bars">${w.map((x, i) => `<button data-act="bar" data-i="${i}" aria-pressed="${i === barAt}" aria-label="Týždeň od ${day(x.a)}: ${Math.round(toU(x.v))} ${unit()}"><i style="height:calc((100% - 26px) * ${(x.v / max).toFixed(3)})"></i><span>${x.a.getDate()}.${x.a.getMonth() + 1}.</span></button>`).join('')}</div></section>`;
 }
 /* ---- Kalendár ---- */
 let calAt = null;   // prvý deň zobrazeného mesiaca
@@ -537,7 +654,7 @@ function vCal() {
   }
   return `<div class="calh"><button class="icb" data-act="calMove" data-d="-1" aria-label="Predchádzajúci mesiac">${ic('back')}</button><b>${t[0].toUpperCase() + t.slice(1)}</b><button class="icb" data-act="calMove" data-d="1" aria-label="Ďalší mesiac">${ic('next')}</button></div>
     <div class="cal">${WD.map(x => `<span>${x}</span>`).join('')}${cells}</div>
-    <div class="key"><span><i style="background:linear-gradient(135deg,#5b95ff,#b287ff)"></i>Cvičil si</span><span><i style="box-shadow:inset 0 0 0 2px #5b95ff"></i>V pláne</span><span><i>×</i>Vynechané</span></div>
+    <div class="key"><span><i style="background:linear-gradient(135deg,#4d8dff,#9a74ff)"></i>Cvičil si</span><span><i style="box-shadow:inset 0 0 0 2px #4d8dff"></i>V pláne</span><span><i>×</i>Vynechané</span></div>
     <p class="muted sm" style="margin:8px 4px 2px">V tomto mesiaci: ${plural(count, 'deň', 'dni', 'dní')} s tréningom</p>`;
 }
 function calSheet(k) {
@@ -568,6 +685,24 @@ const CATALOG = {
 };
 const DAY_NAMES = ['Push', 'Pull', 'Nohy', 'Hrudník', 'Chrbát', 'Ramená', 'Biceps', 'Triceps', 'Brucho', 'Ruky', 'Vrch tela', 'Spodok tela', 'Celé telo'];
 const DAY_GROUP = { push:'Hrudník', pull:'Chrbát', legs:'Nohy', nohy:'Nohy', 'hrudník':'Hrudník', 'chrbát':'Chrbát', 'ramená':'Ramená', ruky:'Biceps', 'spodok tela':'Nohy' };
+const GCOL = { 'Hrudník':'pink', 'Chrbát':'blue', 'Nohy':'green', 'Ramená':'orange', 'Biceps':'violet', 'Triceps':'teal', 'Brucho':'yellow' };
+/* Postava z jednoduchých tvarov; zvýraznia sa len precvičované partie */
+const BODY = {
+  'Ramená':'<circle cx="13.6" cy="15" r="3.6"/><circle cx="34.4" cy="15" r="3.6"/>',
+  'Hrudník':'<path d="M18.4 12.2h4.9v7.6c-3 .9-6 .2-6.6-2.6-.4-2 .2-3.9 1.7-5zM29.6 12.2h-4.9v7.6c3 .9 6 .2 6.6-2.6.4-2-.2-3.9-1.7-5z"/>',
+  'Chrbát':'<path d="M17.6 12h12.8c1.6 2.200 1.700 5 .5 8.200L28.400 28h-8.800l-2.500-7.800c-1.200-3.200-1.100-6 .5-8.200z"/>',
+  'Brucho':'<rect x="19.600" y="21.200" width="3.900" height="3" rx="1.100"/><rect x="24.500" y="21.200" width="3.900" height="3" rx="1.100"/><rect x="19.600" y="25" width="3.900" height="3" rx="1.100"/><rect x="24.500" y="25" width="3.900" height="3" rx="1.100"/>',
+  'Biceps':'<rect x="10.400" y="19" width="4.800" height="8" rx="2.400"/><rect x="32.800" y="19" width="4.800" height="8" rx="2.400"/>',
+  'Triceps':'<path d="M13.300 19c-2.700.300-3.700 4.300-3.300 8 .200 1.300 1.800 1.300 2.100 0zM34.700 19c2.700.300 3.700 4.300 3.300 8-.200 1.300-1.800 1.300-2.100 0z"/>',
+  'Nohy':'<rect x="17.400" y="29.300" width="5.900" height="15.700" rx="2.900"/><rect x="24.700" y="29.300" width="5.900" height="15.700" rx="2.900"/>'
+};
+const SHAPE = `<circle cx="24" cy="6.500" r="4"/>${BODY['Ramená']}${BODY['Chrbát']}${BODY['Biceps']}<rect x="9.200" y="27.800" width="4" height="7.500" rx="2"/><rect x="34.800" y="27.800" width="4" height="7.500" rx="2"/>${BODY['Nohy']}`;
+const fig = groups => `<svg viewBox="0 0 48 48" aria-hidden="true"><g class="bod">${SHAPE}</g><g fill="currentColor">${groups.map(g => BODY[g] || '').join('')}</g></svg>`;
+const GROUP_BY = new Map(Object.entries(CATALOG).flatMap(([g, l]) => l.map(n => [n.replace('*', '').toLocaleLowerCase('sk'), g])));
+const groupName = name => GROUP_BY.get(name.toLocaleLowerCase('sk')) || Object.values(S.exercises).find(e => sameName(e.name, name))?.g || null;
+const tile = (name, size = '', extra = '') => { const g = groupName(name); return `<span class="mus ${size} c-${GCOL[g] || 'steel'}">${g ? fig([g]) : ic('dumb')}${extra}</span>`; };
+const dayGroups = d => { const g = [...new Set(d.items.map(i => groupName(exName(i.ex))).filter(Boolean))]; return g.length ? g : Object.keys(CATALOG).filter(x => d.name.toLocaleLowerCase('sk').includes(x.toLocaleLowerCase('sk'))); };
+const dayTile = d => `<span class="mus solid l">${fig(dayGroups(d))}</span>`;
 const bodyweight = name => Object.values(CATALOG).some(l => l.includes(name + '*'));
 const findEx = name => Object.keys(S.exercises).find(id => sameName(exName(id), name));
 
@@ -643,15 +778,15 @@ function vGuide(day) {
       <button class="btn line wide" data-act="guideEnd">Ukončiť a uložiť tréning</button>`;
   }
   const some = dirty(day);
-  return `${steps}<section class="card" style="margin-top:8px"><h2 style="font:700 25px/1.2 var(--num);padding:4px 4px 8px">${some ? 'Súhrn tréningu' : 'Zatiaľ nič nemáš zapísané'}</h2>
-    ${day.items.map(x => { const l = logged(day, x.ex); return `<button class="hs" data-act="goEx" data-ex="${x.ex}"><span class="grow"><b>${esc(exName(x.ex))}</b><br><span class="muted sm">${l.length ? l.map(setText).join(', ') : skip.includes(x.ex) ? 'Preskočené, ťuknutím sa vrátiš' : 'Nezapísané, ťuknutím sa vrátiš'}</span></span>${l.length ? `<span style="color:var(--up)">${ic('ok')}</span>` : ''}</button>`; }).join('')}</section>
+  return `${steps}<section class="card" style="margin-top:8px"><h2 style="font:800 25px/1.2 var(--num);padding:4px 4px 8px">${some ? 'Súhrn tréningu' : 'Zatiaľ nič nemáš zapísané'}</h2>
+    ${day.items.map(x => { const l = logged(day, x.ex); return `<button class="hs" data-act="goEx" data-ex="${x.ex}">${tile(exName(x.ex), 'm')}<span class="grow"><b>${esc(exName(x.ex))}</b><br><span class="muted sm">${l.length ? l.map(setText).join(', ') : skip.includes(x.ex) ? 'Preskočené, ťuknutím sa vrátiš' : 'Nezapísané, ťuknutím sa vrátiš'}</span></span>${l.length ? `<span style="color:var(--up)">${ic('ok')}</span>` : ''}</button>`; }).join('')}</section>
     ${some ? `<button class="btn main big wide" data-act="finish">${ic('ok')}Uložiť tréning</button>` : ''}
     <button class="btn wide line" style="margin-top:10px" data-act="exNew" data-day="${day.id}">${ic('plus', 20)}Vybrať ďalší cvik</button>
     <button class="btn ghost wide" style="margin-top:6px" id="discard" data-act="discard" ${some ? '' : 'hidden'}>Zahodiť rozpísaný tréning</button>`;
 }
 function vWorkout(day) {
   const head = `<header class="whead ${S.settings.guide && day.items.length ? 'slim' : ''} c-${day.color}"><button class="icb" data-act="back" aria-label="Späť na dni">${ic('back')}</button><h1 class="grow">${esc(day.name)}</h1>${day.items.length ? `<button class="sw2" data-act="guideSw">${S.settings.guide ? 'Zoznam' : 'Po jednom'}</button>` : ''}</header>`;
-  if (!day.items.length) return `${head}<section class="empty c-${day.color}">${emptyArt}<h2>Čo ideš cvičiť?</h2>
+  if (!day.items.length) return `${head}<section class="empty c-${day.color}">${emptyArt()}<h2>Čo ideš cvičiť?</h2>
     <p>Vyber cvik zo zoznamu, nastav váhu a hneď ju zapíš.</p><button class="btn main big" data-act="exNew" data-day="${day.id}">${ic('plus')}Vybrať cvik</button></section>`;
   if (S.settings.guide) return `<div class="c-${day.color}">${head}${vGuide(day)}</div>`;
   return `<div class="c-${day.color}">${head}${day.items.map(i => exCard(day, i)).join('')}
@@ -663,10 +798,10 @@ function exCard(day, item) {
   const id = item.ex, sets = logged(day, id), h = hist(id), last = h.at(-1), open = P?.ex === id, full = sets.length >= item.sets;
   const live = sets.length ? badges(status([...h, measure(sets)], h.length)) : '';
   return `<section class="card ${open ? 'open' : ''}" id="x-${id}"><div class="exh">
-    <button class="exmain" data-act="openEx" data-ex="${id}" aria-expanded="${open}"><span class="cntr ${full ? 'full' : sets.length ? 'part' : ''}">${full ? ic('ok') : `${sets.length}/${item.sets}`}</span>
-      <span class="grow"><b>${esc(exName(id))}</b><span class="muted sm">${last ? `Minule: ${setText(last.best)}${last.E ? ` | e1RM: ${fe(last.E)} ${unit()}` : ''}` : 'Zatiaľ bez záznamu'}</span></span></button>
+    <button class="exmain" data-act="openEx" data-ex="${id}" aria-expanded="${open}">${tile(exName(id), 'l', `<span class="cntr ${full ? 'full' : ''}">${full ? ic('ok') : `${sets.length}/${item.sets}`}</span>`)}
+      <span class="grow"><b>${esc(exName(id))}</b><span class="muted sm">${last ? `Minule: ${setText(last.best)}${last.E ? ` | <span style="white-space:nowrap">e1RM: ${fe(last.E)} ${unit()}</span>` : ''}` : 'Zatiaľ bez záznamu'}</span></span></button>
     <button class="icb" data-act="detail" data-ex="${id}" aria-label="Graf a história: ${esc(exName(id))}">${ic('hist')}</button></div>
-    <div class="done">${sets.map((s, i) => `<button data-act="editSet" data-ex="${id}" data-i="${i}" aria-pressed="${open && P.edit === i}" aria-label="Upraviť sériu ${i + 1}">${setText(s)}</button>`).join('')}</div>
+    <div class="done">${sets.map((s, i) => `<button data-act="editSet" data-ex="${id}" data-i="${i}" aria-pressed="${open && P.edit === i}" aria-label="Upraviť sériu ${i + 1}">${setText(s)}</button>`).join('')}${open ? Array.from({ length:Math.max(0, item.sets - sets.length) }, (_, i) => `<span>${sets.length + i + 1}. séria</span>`).join('') : ''}</div>
     <div class="badges" aria-live="polite">${live}</div>${open ? panel(day, item, sets, last, full) : ''}</section>`;
 }
 function panel(day, item, sets, last, full) {
@@ -689,30 +824,30 @@ function parseNum(txt, k) {
 /* ---- Plán ---- */
 function vPlan() {
   const add = `<button class="btn main big wide" data-act="dayNew">${ic('plus')}Pridať tréningový deň</button>`;
-  if (!S.days.length) return `<section class="empty">${emptyArt}<h2>Plán je zatiaľ prázdny</h2><p>Začni dňom, napríklad „Nohy“ alebo „Push“. Cviky k nemu pridáš hneď potom.</p>${add}</section>`;
+  if (!S.days.length) return `<section class="empty">${emptyArt()}<h2>Plán je zatiaľ prázdny</h2><p>Začni dňom, napríklad „Nohy“ alebo „Push“. Cviky k nemu pridáš hneď potom.</p>${add}</section>`;
   return `<h1 class="h">Tréningový plán</h1><button class="btn wide" style="margin-bottom:12px" data-act="schedule">Rozvrh týždňa</button>${S.days.map(d => `<section class="card c-${d.color}">
-    <div class="plan-h"><span class="plate s"></span><div class="grow"><b>${esc(d.name)}</b><div class="muted sm">${d.wd.length ? d.wd.map(n => WD[n]).join(', ') : 'Bez určeného dňa'}</div></div><button class="icb" data-act="dayEdit" data-id="${d.id}" aria-label="Upraviť deň ${esc(d.name)}">${ic('edit')}</button></div>
-    ${d.items.map(i => `<button class="exrow" data-act="exEdit" data-day="${d.id}" data-ex="${i.ex}"><span>${esc(exName(i.ex))}</span><span class="muted">${i.sets} × ${i.r ?? 10}${i.w ? `, ${fw(i.w)} ${unit()}` : ''}</span>${ic('next', 20)}</button>`).join('')}
+    <div class="plan-h"><span class="mus solid m">${fig(dayGroups(d))}</span><div class="grow"><b>${esc(d.name)}</b><div class="muted sm">${d.wd.length ? d.wd.map(n => WD[n]).join(', ') : 'Bez určeného dňa'}</div></div><button class="icb" data-act="dayEdit" data-id="${d.id}" aria-label="Upraviť deň ${esc(d.name)}">${ic('edit')}</button></div>
+    ${d.items.map(i => `<button class="exrow" data-act="exEdit" data-day="${d.id}" data-ex="${i.ex}">${tile(exName(i.ex), 'm')}<span class="grow">${esc(exName(i.ex))}</span><span class="muted">${i.sets} × ${i.r ?? 10}${i.w ? `, ${fw(i.w)} ${unit()}` : ''}</span>${ic('next', 20)}</button>`).join('')}
     ${d.items.length ? '' : '<p class="muted" style="padding:0 4px 10px">Tento deň ešte nemá žiadne cviky.</p>'}
     <button class="btn wide" style="margin-top:8px" data-act="exNew" data-day="${d.id}">${ic('plus', 20)}Vybrať cviky</button></section>`).join('')}${add}`;
 }
 
 /* ---- História ---- */
 function vHistory() {
-  if (!S.sessions.length) return `<section class="empty">${emptyArt}<h2>Tu uvidíš svoj progres</h2><p>Po uložení prvého tréningu sa tu objavia výkony, rekordy a grafy.</p>
+  if (!S.sessions.length) return `<section class="empty">${emptyArt()}<h2>Tu uvidíš svoj progres</h2><p>Po uložení prvého tréningu sa tu objavia výkony, rekordy a grafy.</p>
     <button class="btn main big" data-act="tab" data-tab="train">Začať tréning</button></section>`;
   const seg = `<div class="seg" style="margin-bottom:14px">${[['sessions', 'Tréningy'], ['ex', 'Cviky']].map(([m, n]) => `<button class="grow" data-act="hmode" data-m="${m}" aria-pressed="${histMode === m}">${n}</button>`).join('')}</div>`;
   if (histMode === 'ex') {
     const ids = Object.keys(S.exercises).filter(id => hist(id).length).sort((a, b) => exName(a).localeCompare(exName(b), 'sk'));
-    return `${seg}<section class="card">${ids.map(id => { const h = hist(id); return `<button class="hs" data-act="detail" data-ex="${id}"><span class="grow"><b>${esc(exName(id))}</b><br><span class="muted sm">${setText(h.at(-1).best)}, ${ago(h.at(-1).date)}</span></span><span class="badges">${badges(status(h, h.length - 1))}</span></button>`; }).join('')}</section>`;
+    return `${seg}<section class="card">${ids.map(id => { const h = hist(id); return `<button class="hs" data-act="detail" data-ex="${id}">${tile(exName(id), 'm')}<span class="grow"><b>${esc(exName(id))}</b><br><span class="muted sm">${setText(h.at(-1).best)}, ${ago(h.at(-1).date)}</span></span><span class="badges">${badges(status(h, h.length - 1))}</span></button>`; }).join('')}</section>`;
   }
   const list = S.sessions.toReversed();
-  return `${seg}${list.slice(0, histLimit).map(s => {
+  return `${vBars()}${seg}${list.slice(0, histLimit).map(s => {
     const vol = s.entries.reduce((a, e) => a + e.sets.reduce((b, x) => b + x.w * x.r, 0), 0), n = s.entries.reduce((a, e) => a + e.sets.length, 0);
-    return `<section class="card c-${s.color}"><div class="plan-h"><span class="plate s"></span><div class="grow"><b>${esc(s.dayName)}</b><div class="muted sm">${fDay(s.date)}</div></div>
+    return `<section class="card c-${s.color}"><div class="plan-h"><span class="mus solid m">${fig([...new Set(s.entries.map(e => groupName(exName(e.ex))))])}</span><div class="grow"><b>${esc(s.dayName)}</b><div class="muted sm">${fDay(s.date)}</div></div>
       <button class="icb" data-act="sesEdit" data-id="${s.id}" aria-label="Upraviť tréning">${ic('edit')}</button></div>
       <p class="muted sm" style="padding:0 4px 8px">${pSets(n)}${vol ? `, spolu ${Math.round(toU(vol)).toLocaleString('sk-SK')} ${unit()}` : ''}</p>
-      ${s.entries.map(e => `<button class="hs" data-act="detail" data-ex="${e.ex}"><span class="grow">${esc(exName(e.ex))}<br><span class="muted sm">${setText(measure(e.sets).best)}</span></span><span class="badges">${badges(statusOf(e.ex, s.id))}</span></button>`).join('')}</section>`;
+      ${s.entries.map(e => `<button class="hs" data-act="detail" data-ex="${e.ex}">${tile(exName(e.ex), 'm')}<span class="grow">${esc(exName(e.ex))}<br><span class="muted sm">${setText(measure(e.sets).best)}</span></span><span class="badges">${badges(statusOf(e.ex, s.id))}</span></button>`).join('')}</section>`;
   }).join('')}${list.length > histLimit ? '<button class="btn wide" data-act="older">Zobraziť staršie</button>' : ''}`;
 }
 
@@ -743,6 +878,11 @@ function toast(msg, undo, label = 'Späť') {   // undo: predošlý stav alebo f
   if (t.matches(':popover-open')) t.hidePopover();
   t.showPopover();
   clearTimeout(toastT); toastT = setTimeout(() => t.matches(':popover-open') && t.hidePopover(), undo ? 7000 : 3500);
+}
+function confetti() {
+  const box = document.createElement('div'), col = ['#4d8dff', '#f07bff', '#1fd488', '#ffcf33', '#ff7a3d', '#ff5f95']; box.className = 'conf';
+  box.innerHTML = Array.from({ length:44 }, (_, i) => `<i style="left:${Math.random() * 100}%;background:${col[i % 6]};--x:${Math.random() * 120 - 60}px;--r:${Math.random() * 900 - 450}deg;animation-delay:${(Math.random() * .5).toFixed(2)}s"></i>`).join('');
+  dlg.append(box); setTimeout(() => box.remove(), 2400);
 }
 const snapshot = () => structuredClone(S);
 
@@ -778,8 +918,8 @@ function drawPick() {
   let list = q ? [...new Map([...own, ...all].map(n => [plain(n), n])).values()].filter(n => plain(n).includes(plain(q)))
     : Q.group === 'Moje' ? own.sort((a, b) => a.localeCompare(b, 'sk')) : CATALOG[Q.group].map(n => n.replace('*', ''));
   const inDay = n => day.items.some(i => sameName(exName(i.ex), n));
-  $('plist').innerHTML = list.map(n => `<button class="prow ${inDay(n) ? 'in' : ''}" data-act="choose" data-n="${esc(n)}"><span>${esc(n)}</span>${ic(inDay(n) ? 'ok' : 'plus', 22)}</button>`).join('')
-    + (q && !list.some(n => sameName(n, q)) ? `<button class="prow" data-act="choose" data-n="${esc(q)}"><span>Pridať vlastný: <b>${esc(q)}</b></span>${ic('plus', 22)}</button>` : '');
+  $('plist').innerHTML = list.map(n => `<button class="prow ${inDay(n) ? 'in' : ''}" data-act="choose" data-n="${esc(n)}">${tile(n, 'm')}<span class="grow">${esc(n)}</span>${ic(inDay(n) ? 'ok' : 'plus', 22)}</button>`).join('')
+    + (q && !list.some(n => sameName(n, q)) ? `<button class="prow" data-act="choose" data-n="${esc(q)}"><span class="grow">Pridať vlastný: <b>${esc(q)}</b></span>${ic('plus', 22)}</button>` : '');
 }
 /* Váha, opakovania a série hneď po výbere cviku */
 function setupSheet() {
@@ -794,7 +934,7 @@ function setupSheet() {
 /* Pridá vybraný cvik do dňa; rovnaký názov = spoločná história naprieč dňami */
 function addPicked() {
   const day = S.days.find(d => d.id === Q.day), id = findEx(Q.name) || uid();
-  S.exercises[id] ??= { name:Q.name };
+  S.exercises[id] ??= { name:Q.name, ...(!GROUP_BY.has(Q.name.toLocaleLowerCase('sk')) && CATALOG[Q.group] ? { g:Q.group } : {}) };
   day.items.push({ ex:id, sets:Q.sets, w:Q.w, r:Q.r, at:Date.now() });
   return id;
 }
@@ -829,7 +969,7 @@ function detail(exId) {
       : tile('PR e1RM', `${fe(e.E)} ${unit()}`, e) + tile('PR váha', `${fw(w.W)} ${unit()}`, w)}</div>
     <div class="legend">${noLoad ? `<span><i style="background:var(--s-weight)"></i>Najviac opakovaní</span>` : `<span><i style="background:var(--s-e1)"></i>e1RM (${unit()})</span><span><i style="background:var(--s-weight)"></i>Najťažšia váha (${unit()})</span>`}</div>
     <div class="chart" id="chart"></div>
-    <h3 style="font:700 21px var(--num);margin:18px 0 6px">História</h3>
+    <h3 style="font:800 21px var(--num);margin:18px 0 6px">História</h3>
     ${h.map((x, i) => `<div class="hs"><span class="grow"><b>${fDate(x.date)}</b><br><span class="muted sm">${x.sets.map(setText).join('<br>')}</span>${x.E ? `<br><span class="sm">e1RM ${fe(x.E)} ${unit()}</span>` : ''}</span><span class="badges">${badges(status(h, i))}</span></div>`).reverse().join('')}</div>`);
   chart($('chart'), h, noLoad);
 }
@@ -897,7 +1037,7 @@ FORMS.ses = f => {
 /* ---- Nastavenia, export, import ---- */
 function settingsSheet() {
   sheet('Nastavenia a záloha', `<button class="toggle" role="switch" data-act="autoRest" aria-checked="${S.settings.autoRest}"><span class="grow">Spustiť pauzu po zapísaní série<br><span class="muted sm">Použije poslednú zvolenú dĺžku, teraz ${clock(S.settings.rest)}</span></span><i></i></button>
-    <h3 style="font:700 20px var(--num);margin:16px 0 4px">Záloha dát</h3><p class="muted sm">Dáta sú len v tomto telefóne. Občas si ich exportuj, vymazaním dát prehliadača by si o ne prišiel.</p>
+    <h3 style="font:800 20px var(--num);margin:16px 0 4px">Záloha dát</h3><p class="muted sm">Dáta sú len v tomto telefóne. Občas si ich exportuj, vymazaním dát prehliadača by si o ne prišiel.</p>
     <button class="btn main wide" data-act="export">${ic('down', 20)}Export JSON</button><button class="btn wide" data-act="import">${ic('upl', 20)}Import JSON</button>
     ${localStorage.getItem(KEY_BACKUP) ? '<button class="btn wide line" data-act="restore">Vrátiť dáta spred posledného importu</button>' : ''}
     <button class="btn red wide" data-act="wipe">${ic('bin', 20)}Vymazať všetky dáta</button>`);
@@ -971,7 +1111,7 @@ const part = () => T ? Math.min(1, (T.end ? (T.end - Date.now()) / 1000 : T.left
 
 function vTimer() {
   const rest = S.settings.rest;
-  return `<div class="ring"><svg viewBox="0 0 300 300"><defs><linearGradient id="tg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#5b95ff"/><stop offset=".5" stop-color="#b287ff"/><stop offset="1" stop-color="#ff9a4d"/></linearGradient></defs>${ring(132, 24, part(), 300)}</svg>
+  return `<div class="ring"><svg viewBox="0 0 300 300"><defs><linearGradient id="tg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#4d8dff"/><stop offset=".5" stop-color="#9a74ff"/><stop offset="1" stop-color="#ff7a3d"/></linearGradient></defs>${ring(132, 24, part(), 300)}</svg>
     <div class="mid"><span class="big" id="tnum">${clock(T ? left() : rest)}</span><span class="muted" id="tlab"></span></div></div>
     ${T ? `<div class="row" style="margin-bottom:18px"><button class="btn big" data-act="tadd" data-d="-15" aria-label="Uber 15 sekúnd">−15</button><button class="btn main big grow" data-act="tpause">${T.end ? 'Pozastaviť' : 'Pokračovať'}</button><button class="btn big" data-act="tadd" data-d="15" aria-label="Pridaj 15 sekúnd">+15</button></div><button class="btn ghost wide" style="margin-bottom:14px" data-act="tstop">Zrušiť pauzu</button>`
       : `<button class="btn main big wide" style="margin-bottom:18px" data-act="tgo" data-s="${rest}">Spustiť ${clock(rest)}</button>`}
@@ -994,7 +1134,7 @@ function drawTimer() {
     fab.setAttribute('aria-label', mode === 'run' ? 'Beží pauza, otvoriť časovač' : 'Spustiť pauzu');
   }
   fab.classList.toggle('run', mode !== 'idle');
-  if (mode === 'idle' && view.tab === 'train' && (!curDay() || S.settings.autoRest)) fab.hidden = true;   // pauza sa spustí sama
+  if (mode === 'idle' && !(view.tab === 'train' && curDay() && !S.settings.autoRest)) fab.hidden = true;   // pauza sa spustí sama
   if (T) { fab.querySelector('b').textContent = clock(left()); fab.querySelector('.prog').style.strokeDashoffset = 2 * Math.PI * 17 * (1 - part()); }
   if (view.tab === 'timer' && $('tnum')) {
     $('tnum').textContent = clock(T ? left() : fresh ? 0 : S.settings.rest);
@@ -1049,7 +1189,7 @@ const A = {
     if (list.length >= 30) return toast('Viac ako 30 sérií sa zapísať nedá.');
     list.push(set); P.more = false; setSkip(day, P.ex, false); save(); navigator.vibrate?.(25);
     if (S.settings.autoRest) startTimer(S.settings.rest);
-    render(true); showEx(item.ex);
+    render(true); $('x-' + item.ex).querySelector('.done button:last-of-type')?.classList.add('just'); showEx(item.ex);
   },
   more() { P.more = true; render(true); },
   editSet(el) { const { ex, i } = el.dataset, s = logged(curDay(), ex)[i]; P = { ex, edit:Number(i), w:s.w, r:s.r }; render(true); },
@@ -1069,8 +1209,10 @@ const A = {
     P = null; if (T) setTimer(null);
     render();
     const st = entries.map(e => [e, statusOf(e.ex, ses.id)]), pr = st.filter(x => x[1].pr).length;
-    sheet('Tréning uložený', `<div class="c-${day.color}"><div class="row" style="margin:4px 0 14px"><span class="plate pop"></span><p class="grow">${esc(day.name)}: ${pEx(entries.length)}, ${pSets(entries.reduce((a, e) => a + e.sets.length, 0))}.${pr ? ` <b>${plural(pr, 'nový rekord', 'nové rekordy', 'nových rekordov')}!</b>` : ''}</p></div>
+    const vol = volume([ses]);
+    sheet('Tréning uložený', `<div class="c-${day.color}"><div class="win"><p>${esc(day.name)}</p><div><span><b>${entries.reduce((a, e) => a + e.sets.length, 0)}</b>${pSets(entries.reduce((a, e) => a + e.sets.length, 0)).split(' ')[1]}</span><span><b>${vol ? big(vol) : entries.length}</b>${vol ? `${unit()} spolu` : 'cviky'}</span><span><b>${pr}</b>nové PR</span></div></div>
       ${st.map(([e, x]) => `<div class="hs"><span class="grow"><b>${esc(exName(e.ex))}</b><br><span class="muted sm">${setText(measure(e.sets).best)}</span></span><span class="badges">${badges(x, true)}</span></div>`).join('')}<button class="btn main big wide" style="margin-top:14px" data-act="doneSes">Hotovo</button></div>`);
+    confetti();
   },
   doneSes() { closeSheet(); A.back(); },
   detail: el => detail(el.dataset.ex),
@@ -1130,6 +1272,7 @@ const A = {
   },
 
   /* história a dáta */
+  bar(el) { barAt = Number(el.dataset.i); $('bars').outerHTML = vBars(); },
   hmode(el) { histMode = el.dataset.m; render(); }, older() { histLimit += 15; render(true); },
   sesEdit: el => sesSheet(el.dataset.id), esetDel(el) { el.closest('.eset').remove(); },
   async sesDel() {
