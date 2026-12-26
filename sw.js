@@ -3,7 +3,7 @@
    na pozadí sa stiahne novšia verzia a použije sa pri ďalšom otvorení. */
 
 const PREFIX = 'gymlog-';
-const CACHE = PREFIX + 'v1';
+const CACHE = PREFIX + 'v2';
 
 // Zámerne './' a nie 'index.html': Cloudflare Pages presmerúva /index.html na /
 // a presmerovanú odpoveď prehliadač pri otvorení stránky z cache odmietne.
@@ -38,7 +38,12 @@ self.addEventListener('activate', event => {
 async function refresh(cache, key) {
   const response = await fetch(key, { cache: 'no-cache' });
   if (response.ok && !response.redirected && response.type === 'basic') {
+    const old = key === SHELL ? await cache.match(key) : null;
     await cache.put(key, response.clone());
+    // Zmenila sa stránka: otvorená aplikácia ponúkne tlačidlo Obnoviť.
+    if (old && await old.text() !== await response.clone().text()) {
+      for (const client of await self.clients.matchAll()) client.postMessage('update');
+    }
   }
   return response;
 }

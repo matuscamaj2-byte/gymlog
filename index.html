@@ -82,6 +82,32 @@ main{max-width:640px;margin:auto;padding:8px 12px calc(var(--nav) + var(--safe) 
 .day b{display:block;font:700 23px/1.15 var(--num);overflow-wrap:anywhere}
 .tag{display:inline-block;padding:3px 9px;border-radius:8px;background:var(--c1);color:var(--ink);font-size:13px;font-weight:700;margin-top:6px}
 
+/* ---------- Úvod: dnešok a kalendár ---------- */
+.date{margin:4px 4px 14px} .date h1{font:700 38px/1.05 var(--num)} .date p{color:var(--muted);font-size:17px;margin-top:2px}
+.today{background:var(--card);border-radius:24px;overflow:hidden;margin-bottom:12px}
+.today header{background:linear-gradient(100deg,var(--c1),var(--c2));color:var(--ink);padding:15px 18px 16px}
+.today header h2{font:700 29px/1.1 var(--num);overflow-wrap:anywhere} .today header p{font-weight:500;margin-top:3px}
+.today .in{padding:4px 14px 14px}
+.tx{display:flex;gap:12px;align-items:baseline;padding:11px 4px;border-bottom:1px solid var(--line)}
+.tx:last-of-type{border-bottom:0}
+.tx b{display:block;font-weight:600;overflow-wrap:anywhere} .tx>span:last-child{font:700 17px/1.2 var(--num);white-space:nowrap}
+.rest{padding:20px 18px;background:var(--card);border-radius:24px;margin-bottom:12px} .rest h2{font:700 27px/1.15 var(--num);margin-bottom:5px} .rest .btn{margin-top:14px}
+.calh{display:flex;align-items:center} .calh b{flex:1;text-align:center;font:700 21px/1 var(--num)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;padding:0 2px;text-align:center}
+.cal>span{color:var(--muted);font-size:13px;padding:6px 0}
+.cal button{position:relative;height:46px;width:100%;min-width:0;padding:0;border-radius:13px;font:500 17px/1 var(--num)}
+.cal .did{background:linear-gradient(135deg,var(--c1),var(--c2));color:var(--ink);font-weight:700}
+.cal .plan{box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--c1) 75%,transparent)}
+.cal .miss{color:var(--muted)} .cal .miss::after{content:"×";position:absolute;left:0;right:0;bottom:3px;font-size:14px;color:var(--down)}
+.cal .now::before{content:"";position:absolute;inset:-3px;border:2.5px solid var(--text);border-radius:16px}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;margin:12px 4px 2px;color:var(--muted);font-size:14px}
+.key i{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:5px;margin-right:6px;vertical-align:-3px;font-style:normal;color:var(--down)}
+.wd{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:18px}
+.wd button{height:50px;border-radius:14px;background:var(--raise);font-weight:600}
+.wd button[aria-pressed=true]{background:var(--text);color:var(--ink)}
+.srow{display:grid;grid-template-columns:36px 1fr;align-items:center;gap:8px;border-top:1px solid var(--line);padding:7px 0}
+.srow>b{font:700 18px var(--num)} .srow .strip{margin:0 -16px 0 0;padding:3px 16px 3px 3px}
+
 /* ---------- Prázdny stav ---------- */
 .empty{text-align:center;padding:44px 18px;background:var(--card);border-radius:24px}
 .empty .stack{display:flex;justify-content:center;margin-bottom:22px}
@@ -237,10 +263,10 @@ const $ = id => document.getElementById(id);
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 const blank = () => ({ app:'GymLog', version:1, settings:{ unit:'kg', rest:90, autoRest:true }, exercises:{}, days:[], sessions:[], drafts:{} });
 
-let S = load();
 let view = { tab:'train', day:null };
 let histMode = 'sessions', histLimit = 15;
 let cache = null;
+let S;
 
 function load() {
   let raw = null;
@@ -292,7 +318,9 @@ function validate(d) {
     const items = arr(x.items, 'Cviky dňa').map(i => ({ ex: ex(obj(i) ? i.ex : null, 'Plán'), sets: int(i.sets, 1, 20, 'Počet sérií'),
       w: i.w == null ? null : num(i.w, 0, 2000, 'Váha v pláne'), r: i.r == null ? null : int(i.r, 1, 999, 'Opakovania v pláne'), at: typeof i.at === 'number' && isFinite(i.at) ? i.at : 0 }));
     uniq(items.map(i => i.ex), 'Cviky dňa');
-    return { id: id(x.id, 'Tréningový deň'), name: str(x.name, 'Tréningový deň'), color: color(x.color), items };
+    const wd = Array.isArray(x.wd) ? [...new Set(x.wd.filter(n => Number.isInteger(n) && n >= 0 && n <= 6))].sort() : [];
+    return { id: id(x.id, 'Tréningový deň'), name: str(x.name, 'Tréningový deň'), color: color(x.color), items,
+      wd, since: typeof x.since === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x.since) ? x.since : dkey(new Date()) };
   });
   uniq(out.days.map(x => x.id), 'Tréningové dni');
 
@@ -348,6 +376,10 @@ function ago(d) {
   const n = Math.round((mid(Date.now()) - mid(d)) / 864e5);
   return n <= 0 ? 'dnes' : n === 1 ? 'včera' : `pred ${n} dňami`;
 }
+const dkey = d => { const t = new Date(d); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`; };
+const WD = ['Po', 'Ut', 'St', 'Št', 'Pi', 'So', 'Ne'];                    // týždeň začína pondelkom
+const WD_ON = ['v pondelok', 'v utorok', 'v stredu', 'vo štvrtok', 'v piatok', 'v sobotu', 'v nedeľu'];
+const wday = d => (new Date(d).getDay() + 6) % 7;
 const clock = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 const setText = s => s.w > 0 ? `${fw(s.w)} ${unit()} × ${s.r}` : `${s.r} opak.`;
 
@@ -418,7 +450,7 @@ function badges(st, pop) {
 function statusOf(exId, sid) { const h = hist(exId), i = h.findIndex(x => x.sid === sid); return i < 0 ? { first:true } : status(h, i); }
 
 /* ==================== 4. OBRAZOVKY ==================== */
-const TABS = [['train', 'Tréning', 'dumb'], ['plan', 'Plán', 'plan'], ['history', 'História', 'hist'], ['timer', 'Časovač', 'time']];
+const TABS = [['train', 'Dnes', 'dumb'], ['plan', 'Plán', 'plan'], ['history', 'História', 'hist'], ['timer', 'Časovač', 'time']];
 
 function render(keepScroll) {
   const y = scrollY;
@@ -439,13 +471,73 @@ function vDays() {
   if (!S.days.length) return `<section class="empty">${emptyArt}<h2>Poskladaj si prvý tréning</h2>
     <p>Pridaj tréningový deň, vyber mu farbu a priraď cviky, ktoré naozaj cvičíš.</p>
     <button class="btn main big" data-act="dayNew">${ic('plus')}Pridať tréningový deň</button></section>`;
-  return `<h1 class="h">Čo dnes cvičíš?</h1><div class="days">${S.days.map(d => {
-    const last = S.sessions.findLast(s => s.day === d.id);
-    return `<button class="day c-${d.color}" data-act="openDay" data-id="${d.id}"><span class="plate"></span><span class="grow"><b>${esc(d.name)}</b>
-      <span class="muted sm">${d.items.length ? pEx(d.items.length) : 'Zatiaľ bez cvikov'}${last ? `, naposledy ${ago(last.date)}` : ''}</span>
-      ${dirty(d) ? '<br><span class="tag">Rozpísaný tréning</span>' : ''}</span>${ic('next')}</button>`;
-  }).join('')}</div>`;
+  return vHome();
 }
+const dayBtn = d => {
+  const last = S.sessions.findLast(s => s.day === d.id);
+  return `<button class="day c-${d.color}" data-act="openDay" data-id="${d.id}"><span class="plate"></span><span class="grow"><b>${esc(d.name)}</b>
+    <span class="muted sm">${d.wd.length ? d.wd.map(n => WD[n]).join(', ') : 'Bez určeného dňa'}${last ? `, naposledy ${ago(last.date)}` : ''}</span>
+    ${dirty(d) ? '<br><span class="tag">Rozpísaný tréning</span>' : ''}</span>${ic('next')}</button>`;
+};
+/* ---- Úvod: aký je deň, čo dnes cvičíš a kedy si to cvičil naposledy ---- */
+function vHome() {
+  const now = new Date(), w = wday(now), today = dkey(now), name = now.toLocaleDateString('sk-SK', { weekday:'long' });
+  const doneToday = S.sessions.filter(s => dkey(s.date) === today), planned = S.days.filter(d => d.wd.includes(w));
+  // Rozpísaný tréning má prednosť, aj keď nie je na dnes naplánovaný.
+  const show = [...new Set([...S.days.filter(dirty), ...planned.filter(d => !doneToday.some(s => s.day === d.id))])];
+  const other = S.days.filter(d => !show.includes(d));
+  let main = doneToday.map(s => `<button class="day c-${s.color}" style="margin-bottom:12px" data-act="calDay" data-k="${today}"><span class="cntr full">${ic('ok')}</span><span class="grow"><b>${esc(s.dayName)}</b><span class="muted sm">Dnes odcvičené, ${pEx(s.entries.length)}</span></span>${ic('next')}</button>`).join('')
+    + show.map(todayCard).join('');
+  if (!S.days.some(d => d.wd.length)) main += `<section class="rest"><h2>Kedy čo cvičíš?</h2><p class="muted">Priraď tréningy k dňom v týždni. Potom tu každý deň uvidíš, čo ťa čaká.</p><button class="btn main wide" data-act="schedule">Nastaviť týždeň</button></section>`;
+  else if (!main) {
+    let next = ''; for (let i = 1; i <= 7 && !next; i++) { const d = S.days.filter(x => x.wd.includes((w + i) % 7)); if (d.length) next = `${d.map(x => esc(x.name)).join(' a ')} ${i === 1 ? 'zajtra' : WD_ON[(w + i) % 7]}`; }
+    main = `<section class="rest"><h2>Dnes máš voľno</h2><p class="muted">Najbližší tréning: ${next}.</p></section>`;
+  }
+  return `<div class="date"><h1>${name[0].toUpperCase() + name.slice(1)}</h1><p>${now.toLocaleDateString('sk-SK', { day:'numeric', month:'long', year:'numeric' })}</p></div>
+    ${main}<section class="card" id="cal">${vCal()}</section>
+    ${other.length ? `<h2 class="h" style="font-size:23px;margin-top:22px">${show.length || doneToday.length ? 'Ostatné tréningy' : 'Tvoje tréningy'}</h2><div class="days">${other.map(dayBtn).join('')}</div>` : ''}`;
+}
+function todayCard(d) {
+  const last = S.sessions.findLast(s => s.day === d.id), go = dirty(d);
+  return `<section class="today c-${d.color}"><header><h2>${esc(d.name)}</h2><p>${last ? `Naposledy ${ago(last.date)}, ${new Date(last.date).toLocaleDateString('sk-SK', { weekday:'long', day:'numeric', month:'numeric' })}` : 'Tento tréning si ešte necvičil'}</p></header><div class="in">
+    ${d.items.map(i => { const l = hist(i.ex).at(-1); return `<div class="tx"><span class="grow"><b>${esc(exName(i.ex))}</b><span class="muted sm">${l ? `Naposledy ${ago(l.date)}: ${setText(l.best)}` : 'Zatiaľ bez záznamu'}</span></span><span>${logged(d, i.ex).length ? `${logged(d, i.ex).length}/${i.sets}` : pSets(i.sets)}</span></div>`; }).join('') || '<p class="muted" style="padding:14px 4px">Tento deň ešte nemá cviky.</p>'}
+    <button class="btn main big wide" style="margin-top:8px" data-act="openDay" data-id="${d.id}">${!d.items.length ? 'Vybrať cviky' : go ? 'Pokračovať v tréningu' : 'Začať tréning'}</button></div></section>`;
+}
+/* ---- Kalendár ---- */
+let calAt = null;   // prvý deň zobrazeného mesiaca
+const sessionsOn = k => S.sessions.filter(s => dkey(s.date) === k);
+const plannedOn = d => S.days.filter(x => x.wd.includes(wday(d)) && dkey(d) >= x.since);
+function vCal() {
+  const now = new Date(), first = calAt || new Date(now.getFullYear(), now.getMonth(), 1), y = first.getFullYear(), m = first.getMonth(), today = dkey(now);
+  const n = new Date(y, m + 1, 0).getDate(), t = first.toLocaleDateString('sk-SK', { month:'long', year:'numeric' });
+  const map = {}; for (const s of S.sessions) (map[dkey(s.date)] ??= []).push(s);
+  let cells = '', count = 0;
+  for (let i = 1; i <= n; i++) {
+    const d = new Date(y, m, i), k = dkey(d), did = map[k], plan = plannedOn(d); if (did) count++;
+    const st = did ? 'did' : plan.length ? (k < today ? 'miss' : 'plan') : '', c = did ? did[0].color : plan[0]?.color;
+    const say = did ? `cvičil si ${did.map(s => s.dayName).join(', ')}` : st === 'miss' ? 'vynechaný tréning' : st === 'plan' ? `v pláne ${plan.map(x => x.name).join(', ')}` : 'voľno';
+    cells += `<button class="${st} ${c ? `c-${c}` : ''} ${k === today ? 'now' : ''}" ${i === 1 ? `style="grid-column:${wday(d) + 1}"` : ''} data-act="calDay" data-k="${k}" aria-label="${i}. ${m + 1}., ${esc(say)}">${i}</button>`;
+  }
+  return `<div class="calh"><button class="icb" data-act="calMove" data-d="-1" aria-label="Predchádzajúci mesiac">${ic('back')}</button><b>${t[0].toUpperCase() + t.slice(1)}</b><button class="icb" data-act="calMove" data-d="1" aria-label="Ďalší mesiac">${ic('next')}</button></div>
+    <div class="cal">${WD.map(x => `<span>${x}</span>`).join('')}${cells}</div>
+    <div class="key"><span><i style="background:linear-gradient(135deg,#5b95ff,#b287ff)"></i>Cvičil si</span><span><i style="box-shadow:inset 0 0 0 2px #5b95ff"></i>V pláne</span><span><i>×</i>Vynechané</span></div>
+    <p class="muted sm" style="margin:8px 4px 2px">V tomto mesiaci: ${plural(count, 'deň', 'dni', 'dní')} s tréningom</p>`;
+}
+function calSheet(k) {
+  const [y, m, d] = k.split('-').map(Number), date = new Date(y, m - 1, d), did = sessionsOn(k), plan = plannedOn(date), today = dkey(new Date());
+  sheet(fDay(date), did.length ? did.map(s => `<div class="c-${s.color}" style="margin-bottom:16px"><div class="plan-h"><span class="plate s"></span><b class="grow">${esc(s.dayName)}</b><button class="icb" data-act="sesEdit" data-id="${s.id}" aria-label="Upraviť tréning">${ic('edit')}</button></div>
+      ${s.entries.map(e => `<div class="hs"><span class="grow"><b>${esc(exName(e.ex))}</b><br><span class="muted sm">${e.sets.map(setText).join('<br>')}</span></span><span class="badges">${badges(statusOf(e.ex, s.id))}</span></div>`).join('')}</div>`).join('')
+    : plan.length ? `<p class="muted" style="margin-bottom:14px">${k < today ? 'V pláne bol tréning, ale nie je zapísaný.' : 'V pláne máš:'}</p>${plan.map(x => `<div class="c-${x.color}" style="margin-bottom:14px"><div class="plan-h"><span class="plate s"></span><b>${esc(x.name)}</b></div><p class="muted">${x.items.map(i => esc(exName(i.ex))).join(', ') || 'Zatiaľ bez cvikov'}</p></div>`).join('')}`
+    : `<p class="muted" style="padding:6px 0 14px">${k < today ? 'V tento deň si necvičil.' : 'Na tento deň nemáš nič v pláne.'}</p>`);
+}
+/* ---- Rozvrh týždňa ---- */
+function scheduleSheet() {
+  sheet('Rozvrh týždňa', `<p class="muted" style="margin-bottom:12px">Ťukni na tréning, ktorý v daný deň cvičíš. Deň bez výberu je voľno.</p>
+    ${WD.map((n, i) => `<div class="srow"><b>${n}</b><div class="strip txt">${S.days.map(d => `<button class="c-${d.color}" data-act="setWd" data-id="${d.id}" data-n="${i}" aria-pressed="${d.wd.includes(i)}">${esc(d.name)}</button>`).join('')}</div></div>`).join('')}
+    <button class="btn main big wide" style="margin-top:16px" data-act="close">Hotovo</button>`);
+}
+/* Zmena rozvrhu platí odo dneška, staré dni sa spätne neoznačia ako vynechané. */
+function setDays(day, wd) { if (String(day.wd) !== String(wd)) { day.wd = wd; day.since = dkey(new Date()); } }
 
 /* ---- Katalóg cvikov (* = zvyčajne bez závažia) ---- */
 const CATALOG = {
@@ -555,8 +647,8 @@ function parseNum(txt, k) {
 function vPlan() {
   const add = `<button class="btn main big wide" data-act="dayNew">${ic('plus')}Pridať tréningový deň</button>`;
   if (!S.days.length) return `<section class="empty">${emptyArt}<h2>Plán je zatiaľ prázdny</h2><p>Začni dňom, napríklad „Nohy“ alebo „Push“. Cviky k nemu pridáš hneď potom.</p>${add}</section>`;
-  return `<h1 class="h">Tréningový plán</h1>${S.days.map(d => `<section class="card c-${d.color}">
-    <div class="plan-h"><span class="plate s"></span><b class="grow">${esc(d.name)}</b><button class="icb" data-act="dayEdit" data-id="${d.id}" aria-label="Upraviť deň ${esc(d.name)}">${ic('edit')}</button></div>
+  return `<h1 class="h">Tréningový plán</h1><button class="btn wide" style="margin-bottom:12px" data-act="schedule">Rozvrh týždňa</button>${S.days.map(d => `<section class="card c-${d.color}">
+    <div class="plan-h"><span class="plate s"></span><div class="grow"><b>${esc(d.name)}</b><div class="muted sm">${d.wd.length ? d.wd.map(n => WD[n]).join(', ') : 'Bez určeného dňa'}</div></div><button class="icb" data-act="dayEdit" data-id="${d.id}" aria-label="Upraviť deň ${esc(d.name)}">${ic('edit')}</button></div>
     ${d.items.map(i => `<button class="exrow" data-act="exEdit" data-day="${d.id}" data-ex="${i.ex}"><span>${esc(exName(i.ex))}</span><span class="muted">${i.sets} × ${i.r ?? 10}${i.w ? `, ${fw(i.w)} ${unit()}` : ''}</span>${ic('next', 20)}</button>`).join('')}
     ${d.items.length ? '' : '<p class="muted" style="padding:0 4px 10px">Tento deň ešte nemá žiadne cviky.</p>'}
     <button class="btn wide" style="margin-top:8px" data-act="exNew" data-day="${d.id}">${ic('plus', 20)}Vybrať cviky</button></section>`).join('')}${add}`;
@@ -601,10 +693,10 @@ function ask(title, text, buttons) {
   });
 }
 let toastT;
-function toast(msg, undo) {
+function toast(msg, undo, label = 'Späť') {   // undo: predošlý stav alebo funkcia
   const t = $('toast');
-  t.innerHTML = `<span>${esc(msg)}</span>${undo ? '<button>Späť</button>' : ''}`;
-  if (undo) t.querySelector('button').onclick = () => { S = undo; save(); render(true); t.hidePopover(); };
+  t.innerHTML = `<span>${esc(msg)}</span>${undo ? `<button>${label}</button>` : ''}`;
+  if (undo) t.querySelector('button').onclick = () => { if (typeof undo === 'function') return undo(); S = undo; save(); render(true); t.hidePopover(); };
   if (t.matches(':popover-open')) t.hidePopover();
   t.showPopover();
   clearTimeout(toastT); toastT = setTimeout(() => t.matches(':popover-open') && t.hidePopover(), undo ? 7000 : 3500);
@@ -614,10 +706,11 @@ const snapshot = () => structuredClone(S);
 let form = {};   // stav práve otvoreného formulára
 function daySheet(day) {
   const used = S.days.map(d => d.color);
-  form = day ? { id:day.id, name:day.name, color:day.color } : { name:'', color:Object.keys(COLORS).find(c => !used.includes(c)) || 'blue' };
+  form = day ? { id:day.id, name:day.name, color:day.color, wd:[...day.wd] } : { name:'', wd:[], color:Object.keys(COLORS).find(c => !used.includes(c)) || 'blue' };
   const i = S.days.indexOf(day);
   sheet(day ? 'Upraviť deň' : 'Nový tréningový deň', `<form data-form="day"><label class="fld"><span>Názov</span><input class="inp" name="name" maxlength="40" autocomplete="off" placeholder="${day ? '' : 'Vyber nižšie alebo napíš vlastný'}" value="${esc(form.name)}"></label>
     ${day ? '' : `<div class="strip txt c-blue" style="margin-top:-6px;margin-bottom:16px">${DAY_NAMES.filter(n => !S.days.some(d => sameName(d.name, n))).map(n => `<button type="button" data-act="dayName" data-n="${n}">${n}</button>`).join('')}</div>`}
+    <div class="fld" style="margin-bottom:8px"><span>Kedy ho cvičíš</span></div><div class="wd">${WD.map((n, i) => `<button type="button" data-act="wd" data-n="${i}" aria-label="${WD_ON[i]}" aria-pressed="${form.wd.includes(i)}">${n}</button>`).join('')}</div>
     <div class="fld" style="margin-bottom:8px"><span>Farba</span></div><div class="sw">${Object.entries(COLORS).map(([c, n]) => `<button type="button" class="c-${c}" data-act="color" data-c="${c}" aria-label="${n}" aria-pressed="${c === form.color}">${c === form.color ? ic('ok') : ''}</button>`).join('')}</div>
     <button class="btn main big wide">${day ? 'Uložiť zmeny' : 'Pridať deň'}</button></form>
     ${day ? `<div class="row" style="margin-top:10px"><button class="btn grow" data-act="dayMove" data-d="-1" ${i === 0 ? 'disabled style="opacity:.4"' : ''}>${ic('up', 20)}Vyššie</button><button class="btn grow" data-act="dayMove" data-d="1" ${i === S.days.length - 1 ? 'disabled style="opacity:.4"' : ''}>${ic('dn', 20)}Nižšie</button></div>
@@ -664,8 +757,8 @@ const sameName = (a, b) => a.trim().toLocaleLowerCase('sk') === b.trim().toLocal
 const FORMS = {
   day(f) {
     const name = f.name.value.trim(); if (!name) { toast('Zadaj názov dňa.'); return f.name.focus(); }
-    if (form.id) Object.assign(S.days.find(d => d.id === form.id), { name, color:form.color });
-    else S.days.push({ id:uid(), name, color:form.color, items:[] });
+    if (form.id) { const d = S.days.find(x => x.id === form.id); Object.assign(d, { name, color:form.color }); setDays(d, form.wd); }
+    else S.days.push({ id:uid(), name, color:form.color, items:[], wd:form.wd, since:dkey(new Date()) });
     const isNew = !form.id;
     if (!save()) return;
     if (isNew) { view.tab = 'plan'; render(); pickSheet(S.days.at(-1).id, null, 'plan'); } else { closeSheet(); render(true); }
@@ -855,7 +948,7 @@ function drawTimer() {
     fab.setAttribute('aria-label', mode === 'run' ? 'Beží pauza, otvoriť časovač' : 'Spustiť pauzu');
   }
   fab.classList.toggle('run', mode !== 'idle');
-  if (mode === 'idle' && view.tab === 'train' && view.day && S.settings.autoRest) fab.hidden = true;   // pauza sa spustí sama
+  if (mode === 'idle' && view.tab === 'train' && (!curDay() || S.settings.autoRest)) fab.hidden = true;   // pauza sa spustí sama
   if (T) { fab.querySelector('b').textContent = clock(left()); fab.querySelector('.prog').style.strokeDashoffset = 2 * Math.PI * 17 * (1 - part()); }
   if (view.tab === 'timer' && $('tnum')) {
     $('tnum').textContent = clock(T ? left() : fresh ? 0 : S.settings.rest);
@@ -871,7 +964,7 @@ const A = {
   tab(el) {
     const t = el.dataset.tab;
     if (t === 'train' && view.tab === 'train' && view.day) return A.back();
-    view.tab = t; histLimit = 15; render();
+    view.tab = t; histLimit = 15; calAt = null; render();
   },
   openDay(el) {
     if ($('toast').matches(':popover-open')) $('toast').hidePopover();
@@ -942,6 +1035,11 @@ const A = {
     const old = snapshot(); S.days = S.days.filter(x => x !== d); delete S.drafts[d.id]; if (view.day === d.id) view.day = null;
     save(); closeSheet(); render(true); toast('Deň zmazaný.', old);
   },
+  wd(el) { const n = Number(el.dataset.n), on = !form.wd.includes(n); form.wd = on ? [...form.wd, n].sort() : form.wd.filter(x => x !== n); el.setAttribute('aria-pressed', on); },
+  schedule: scheduleSheet,
+  setWd(el) { const d = S.days.find(x => x.id === el.dataset.id), n = Number(el.dataset.n), on = !d.wd.includes(n); setDays(d, on ? [...d.wd, n].sort() : d.wd.filter(x => x !== n)); el.setAttribute('aria-pressed', on); save(); render(true); },
+  calMove(el) { const n = new Date(), a = calAt || new Date(n.getFullYear(), n.getMonth(), 1); calAt = new Date(a.getFullYear(), a.getMonth() + Number(el.dataset.d), 1); $('cal').innerHTML = vCal(); },
+  calDay: el => calSheet(el.dataset.k),
   dayName(el) { dlg.querySelector('[name=name]').value = el.dataset.n; el.parentNode.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b === el)); },
   exNew: el => pickSheet(el.dataset.day, null, view.tab === 'train' ? 'work' : 'plan'),
   exEdit(el) {
@@ -1026,14 +1124,18 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.ma
 $('file').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) importFile(f); });
 addEventListener('popstate', e => { closeSheet(); view.day = e.state?.day && S.days.some(d => d.id === e.state.day) ? e.state.day : null; if (view.tab === 'train') render(); });
 addEventListener('storage', e => { if (e.key === KEY && e.newValue) { S = load(); cache = null; render(true); } });
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && T?.end) { tickTimer(); keepAwake(true); } });
+let shown = dkey(new Date());
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && shown !== dkey(new Date())) { shown = dkey(new Date()); calAt = null; if (!dlg.open && view.tab === 'train' && !view.day) render(); } if (document.visibilityState === 'visible' && T?.end) { tickTimer(); keepAwake(true); } });
 
 /* ==================== 9. ŠTART ==================== */
+S = load();
 if (history.state?.day && S.days.some(d => d.id === history.state.day)) view.day = history.state.day;
 if (curDay()) { const d = curDay(); openEx(d.items.find(i => logged(d, i.ex).length < i.sets)?.ex); }
 render();
 if (T?.end) { tick = setInterval(tickTimer, 200); keepAwake(true); }
 navigator.storage?.persist?.().catch(() => {});        // požiada prehliadač, aby dáta sám nemazal
+if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => e.data === 'update' && toast('Je tu nová verzia.', () => location.reload(), 'Obnoviť'));
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { updateViaCache:'none' }).catch(() => {});
 </script>
 </body>
