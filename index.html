@@ -57,10 +57,10 @@ svg{display:block;flex:none}
 .sm{font-size:14px} .grow{flex:1;min-width:0} .row{display:flex;align-items:center;gap:10px}
 
 /* ---------- Farby dní ---------- */
-.c-blue{--g:url(#g-blue);--r1:url(#r1-blue);--r2:url(#r2-blue);--c1:#2f7bff;--c2:#25e0ff} .c-violet{--g:url(#g-violet);--r1:url(#r1-violet);--r2:url(#r2-violet);--c1:#8a55ff;--c2:#ff6bf5}
-.c-green{--g:url(#g-green);--r1:url(#r1-green);--r2:url(#r2-green);--c1:#00cf7a;--c2:#c9ff3d} .c-orange{--g:url(#g-orange);--r1:url(#r1-orange);--r2:url(#r2-orange);--c1:#ff5a1f;--c2:#ffc02e}
-.c-teal{--g:url(#g-teal);--r1:url(#r1-teal);--r2:url(#r2-teal);--c1:#00cfc0;--c2:#4aa8ff} .c-yellow{--g:url(#g-yellow);--r1:url(#r1-yellow);--r2:url(#r2-yellow);--c1:#ffc400;--c2:#ff8a2b}
-.c-pink{--g:url(#g-pink);--r1:url(#r1-pink);--r2:url(#r2-pink);--c1:#ff3d85;--c2:#ffa552} .c-steel{--g:url(#g-steel);--r1:url(#r1-steel);--r2:url(#r2-steel);--c1:#9fb0d0;--c2:#e3eaf8}
+.c-blue{--k:blue;--c1:#2f7bff;--c2:#25e0ff} .c-violet{--k:violet;--c1:#8a55ff;--c2:#ff6bf5}
+.c-green{--k:green;--c1:#00cf7a;--c2:#c9ff3d} .c-orange{--k:orange;--c1:#ff5a1f;--c2:#ffc02e}
+.c-teal{--k:teal;--c1:#00cfc0;--c2:#4aa8ff} .c-yellow{--k:yellow;--c1:#ffc400;--c2:#ff8a2b}
+.c-pink{--k:pink;--c1:#ff3d85;--c2:#ffa552} .c-steel{--k:steel;--c1:#9fb0d0;--c2:#e3eaf8}
 
 /* ---------- Horná lišta ---------- */
 .top{position:sticky;top:0;z-index:5;background:var(--bg);
@@ -267,7 +267,7 @@ body{background:none}
 input::placeholder{color:#a9b1c8;opacity:1}
 .sk{fill:var(--sk,#7a84a3)} .ms{fill:var(--ms,url(#sh));stroke:var(--ol,#59627f);stroke-width:.9}
 .hit{fill:currentColor;stroke:rgba(20,23,35,.55);stroke-width:1} .glo{fill:url(#hi)}
-.mus{overflow:visible} .mus svg.fg{width:100%;height:100%;padding:4px 3px}
+.mus{overflow:visible} img.fg{display:block} .mus img.fg{position:absolute;inset:0;width:100%;height:100%;padding:4px 3px;object-fit:contain}
 .mus .cntr{position:absolute;right:-7px;bottom:-6px;width:auto;height:24px;min-width:24px;padding:0 6px;border-radius:12px;font-size:12px;background:var(--text);color:var(--ink);box-shadow:0 0 0 3px var(--card)}
 .mus .cntr.full{background:var(--up);padding:0} .mus .cntr svg{width:16px;height:16px}
 .exmain{min-height:66px;gap:16px} .exmain b{font-weight:750;font-size:19px}
@@ -289,7 +289,7 @@ input::placeholder{color:#a9b1c8;opacity:1}
   background:radial-gradient(70% 90% at 100% 0%,color-mix(in srgb,var(--c2) 80%,#fff),transparent 70%),radial-gradient(90% 120% at 0% 100%,var(--c1),transparent 75%),linear-gradient(120deg,var(--c1),var(--c2))}
 .free{margin:0 4px 12px;color:var(--muted)} .free b{color:var(--text)}
 .hero{display:flex;gap:6px;align-items:flex-start;margin-bottom:14px} .hero>div:first-child{flex:1;min-width:0}
-.stage{flex:none;width:184px;margin-right:-8px} .stage svg{width:100%;height:auto;filter:drop-shadow(0 5px 10px rgba(20,23,35,.3))}
+.stage{flex:none;width:184px;margin-right:-8px} .stage img{width:100%;height:auto;filter:drop-shadow(0 5px 10px rgba(20,23,35,.3))}
 .stage p{display:grid;grid-template-columns:1fr 1fr;text-align:center;font-size:13px;font-weight:700;margin:5px 0 0!important;max-width:none!important}
 .big .stage{width:min(100%,250px);margin:0 auto 12px}
 .today header h2{position:relative;font-size:29px;line-height:1.06;letter-spacing:-.02em} .today header p{position:relative;margin-top:7px;line-height:1.3;font-weight:600}
@@ -330,35 +330,27 @@ dialog{border-radius:32px 32px 0 0} .dh{padding-top:16px} .dh h2{letter-spacing:
 @keyframes fall{to{transform:translate(var(--x),520px) rotate(var(--r));opacity:0}}
 @media (prefers-reduced-motion:reduce){.conf{display:none}}
 @media (max-width:350px){.wbox{grid-template-columns:58px 1fr 58px} .today header h2{font-size:27px} .strip{margin:0 -9px;padding:3px 9px}}
-/* ---------- Kreslené plochy ----------
-   Prehliadače s vynúteným tmavým režimom prepisujú CSS pozadia, kresby SVG nechávajú tak.
-   Preto má každá farebná plocha pod obsahom vlastné SVG (trieda bx). */
-.bx{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;padding:0!important;margin:0!important;border-radius:inherit!important;z-index:-1!important;pointer-events:none;background:none!important;animation:none!important;transform:none!important}
-.bx rect{fill:var(--card)} .bx .t{fill:var(--g);opacity:0}
-:is(.btn.main,.whead,.today header,.win,.mus.solid,.cal .did,.week .did i,.sw button,.steps .fin i,.cntr.full,.plan-h,.key .kd,.plate,.card,.rest,.empty,.day,.st,.stat,.mus:not(.solid),dialog,.today,.btn:not(.main):not(.ghost):not(.line),.wbox,.strip button,.inpw,.wd button,.cnt,nav button,.b-pr){isolation:isolate;background:none}
-:is(.btn.main,.whead,.today header,.win,.mus.solid,.cal .did,.week .did i,.sw button,.steps .fin i,.cntr.full,.plan-h,.key .kd,.plate,.card,.rest,.empty,.day,.st,.stat,.today,.btn:not(.main):not(.ghost):not(.line),.wbox,.strip button,.inpw,.wd button,.cnt,.b-pr,nav button):not(.mus){position:relative}
-:is(.btn.main,.whead,.today header,.win,.mus.solid,.cal .did,.week .did i,.sw button,.steps .fin i,.cntr.full,.plan-h,.key .kd,.plate)>.bx .t{opacity:1}
-/* jemné plochy: jedna čistá farba, nie prechod, aby nevznikol hnedý nádych */
-:is(.card,.rest,.empty,.today,dialog,.mus:not(.solid),.st,.day,.stat)>.bx .t{fill:var(--c1)}
-:is(.card,.today)>.bx .t{opacity:.07} :is(.rest,.empty)>.bx .t{opacity:.2} dialog>.bx .t{opacity:.05} .mus:not(.solid)>.bx .t{opacity:.5} .stat>.bx .t{opacity:.45}
-:is(.st,.day)>.bx .t{fill:var(--g);opacity:.62}
-:is(.btn:not(.main):not(.ghost):not(.line),.wbox,.strip button,.inpw,.wd button,.cnt)>.bx rect:first-child{fill:var(--raise)}
-:is(.btn:not(.main):not(.ghost):not(.line),.wbox,.strip button,.inpw,.wd button,.cnt)>.bx .t{opacity:0}
-.strip button[aria-pressed=true]{background:none} .strip button[aria-pressed=true]>.bx .t,.wd button[aria-pressed=true]>.bx .t{opacity:1!important;fill:var(--g)!important} .wd button[aria-pressed=true]{color:var(--ink)}
-nav>.bx rect:first-child{fill:#262a39} nav>.bx .t{opacity:.05} nav{isolation:isolate;background:none}
-nav button>.bx{inset:7px auto auto 50%!important;width:56px!important;height:32px!important;margin-left:-28px!important;border-radius:16px!important;opacity:0} nav button[aria-current=page]>.bx{opacity:1} nav button[aria-current=page]>.bx .t{opacity:1} nav button[aria-current=page] svg:not(.bx){background:none}
-.b-pr{--g:url(#g-green)} .b-pr>.bx .t{opacity:1}
-:is(.go,.legend2 span,.mus .cntr:not(.full),.seg button,.top,.bars i,.steps i,.week i){isolation:isolate;background:none} :is(.go,.legend2 span,.seg button,.bars i,.steps i,.week i){position:relative}
-:is(.go,.legend2 span,.cntr:not(.full))>.bx rect:first-child{fill:#0c0e15} .mus .cntr:not(.full){color:#fff;box-shadow:none}
-.seg button>.bx{opacity:0} .seg button[aria-pressed=true]>.bx{opacity:1} .seg button[aria-pressed=true]>.bx .t{opacity:1} .seg button[aria-pressed=true]{background:none}
-.top>.bx rect:first-child{fill:var(--bg)} .top>.bx{opacity:.88} .top>.bx .t{opacity:.12;fill:var(--c1)}
-.bars i>.bx rect:first-child{fill:#2b4270} .bars [aria-pressed=true] i>.bx .t{opacity:1} .bars [aria-pressed=true] i{background:none}
-.steps i>.bx rect:first-child,.week i>.bx rect:first-child{fill:#30364a} .steps .part i>.bx .t{opacity:.55} .steps .skip i>.bx{opacity:.35} .steps i{display:block}
-.week .plan i{box-shadow:0 0 0 3px var(--c1)}
-.pg{position:fixed;inset:0;width:100%;height:100%;z-index:-2;pointer-events:none} .pg .a{fill:var(--r1)} .pg .b{fill:var(--r2)} .pg .z{fill:var(--bg)}
+/* ---------- Farebné plochy ako obrázky ----------
+   Prehliadače s vynúteným tmavým režimom menia farby v CSS aj v SVG: tmavé SVG zosvetlia, sýte vyblednú.
+   Obyčajné tmavé pozadia a skutočné obrázky (PNG) nechávajú tak. Preto je všetko tmavé v CSS
+   a všetko farebné vrátane postáv je PNG, ktoré si appka sama vykreslí (trieda bx). */
+.bx{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;padding:0!important;margin:0!important;border-radius:inherit!important;z-index:-1!important;pointer-events:none;object-fit:fill;animation:none!important;transform:none!important}
+:is(.btn.main,.whead,.today header,.win,.mus.solid,.cal .did,.week .did i,.sw button,.steps .fin i,.cntr.full,.plan-h,.key .kd,.plate,.b-pr,.strip button,.wd button,.seg button,.bars button i,nav button,.st,.day,.stat,.mus:not(.solid)){isolation:isolate}
+:is(.btn.main,.whead,.today header,.win,.mus.solid,.cal .did,.week .did i,.sw button,.steps .fin i,.cntr.full,.plan-h,.key .kd,.plate,.b-pr,.strip button,.wd button,.seg button,.bars button i,nav button,.st,.day,.stat,.mus:not(.solid)):not(.mus,.cntr){position:relative}
+:is(.btn.main,.whead,.today header,.win,.mus.solid,.cal .did,.week .did i,.sw button,.steps .fin i,.cntr.full,.plan-h,.key .kd,.plate,.b-pr,.st,.day,.stat,.mus:not(.solid)),nav button{background:none}
+:is(.strip button,.wd button,.seg button,.bars button i,nav button)>.bx{opacity:0} :is(.strip button,.wd button,.seg button)[aria-pressed=true]>.bx,.bars [aria-pressed=true] i>.bx,nav button[aria-current=page]>.bx{opacity:1}
+:is(.strip button,.wd button,.seg button)[aria-pressed=true]{background:none;color:var(--ink)}
+.card,.today{background:color-mix(in srgb,var(--c1) 6%,var(--card))} .rest,.empty{background:color-mix(in srgb,var(--c1) 15%,var(--card))} dialog{background:color-mix(in srgb,var(--c1) 4%,var(--card))}
+:is(.btn:not(.main):not(.ghost):not(.line),.wbox,.strip button,.wd button,.cnt):not([aria-pressed=true]){background:var(--raise)}
+nav{background:#222636} nav button>.bx{inset:7px auto auto 50%!important;width:56px!important;height:32px!important;margin-left:-28px!important;border-radius:16px!important} nav button[aria-current=page] svg{background:none}
+.top{background:color-mix(in srgb,var(--bg) 90%,transparent)}
+.go,.legend2 span,.mus .cntr:not(.full){background:#0c0e15} .mus .cntr:not(.full){color:#fff;box-shadow:none}
+.bars button i{background:#2b4270} .steps i,.week i{background:#30364a} .steps .part i{background:color-mix(in srgb,var(--c1) 55%,#30364a)} .steps .skip i{opacity:.4} .steps i{display:block}
+.week .plan i{box-shadow:0 0 0 3px var(--c1)} .b-pr{--k:green}
+.pg{position:fixed;inset:0;width:100%;height:100%;z-index:-2;pointer-events:none;object-fit:fill} html{background:var(--bg)}
 .day .muted,.st span{color:#fff} .day{color:#fff}
 /* deň v pláne a v histórii má plnú farebnú hlavičku */
-.plan-h{margin:-16px -14px 10px;padding:14px;border-radius:26px;color:var(--ink)} .plan-h .muted,.plan-h .icb{color:var(--ink)} .plan-h .muted{font-weight:600} .plan-h .mus.solid>.bx rect{fill:#fff} .plan-h .mus.solid>.bx .t{opacity:0} .plan-h .mus.solid>.bx{opacity:.4}
+.plan-h{margin:-16px -14px 10px;padding:14px;border-radius:26px;color:var(--ink)} .plan-h .muted,.plan-h .icb{color:var(--ink)} .plan-h .muted{font-weight:600}
 .db .plan-h{margin:0 0 10px}
 @media (max-width:350px){.plan-h{margin:-14px -9px 10px}}
 @media (max-height:480px){body:has(input:focus)  nav{display:none}}
@@ -586,7 +578,7 @@ const TABS = [['train', 'Dnes', 'dumb'], ['plan', 'Plán', 'plan'], ['history', 
 
 function render(keepScroll) {
   const y = scrollY;
-  $('top').innerHTML = `<div class="brand"><svg width="34" height="34" viewBox="0 0 512 512" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#7a3dff"/><stop offset=".5" stop-color="#ff3d85"/><stop offset="1" stop-color="#ffb03a"/></linearGradient></defs><rect width="512" height="512" rx="150" fill="url(#lg)"/><g fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round"><path stroke-width="58" d="M347 160A132 132 0 1 0 388 256"/><path stroke-width="32" d="M388 256H244M250 214V298M294 196V316"/></g></svg>GymLog</div>
+  $('top').innerHTML = `<div class="brand"><img src="logo-192.png" width="34" height="34" alt="" style="border-radius:10px">GymLog</div>
     <div class="seg" role="group" aria-label="Jednotky">${['kg', 'lbs'].map(u => `<button data-act="unit" data-u="${u}" aria-pressed="${unit() === u}">${u}</button>`).join('')}</div>
     <button class="icb" data-act="settings" aria-label="Nastavenia a záloha">${ic('gear')}</button>`;
   $('nav').innerHTML = TABS.map(([id, name, icon]) => `<button data-act="tab" data-tab="${id}" ${view.tab === id ? 'aria-current="page"' : ''}>${ic(icon)}${name}</button>`).join('');
@@ -595,6 +587,7 @@ function render(keepScroll) {
   const ahead = [0, 1, 2, 3, 4, 5, 6].map(i => S.days.find(d => d.wd.includes((wday(new Date()) + i) % 7))).find(Boolean);
   const tone = view.tab === 'train' ? day || S.days.find(dirty) || ahead : null;
   document.body.className = `c-${tone?.color || { plan:'violet', history:'teal' }[view.tab] || 'blue'}`;
+  $('pg').src = backdrop(document.body.className.slice(2));
   center($('app'));
   scrollTo(0, keepScroll ? y : 0);
 }
@@ -747,16 +740,29 @@ const BACK = {
   ham:'M119.5 213.5C126 211.5 131 208 132.8 204C132.5 222 129.5 240 125 258C123.5 266 122.5 272 121.5 278C117.5 258 117.5 234 119.5 213.5ZM103 210.5C108 214.5 113 215.5 117.5 214.5C115.5 236 115.5 258 117.5 277C111.5 279 108.5 274 107.5 268C105.5 248 103.5 228 103 210.5Z',
   calf:'M117 290C122.5 286 127.3 296 127.5 308C127 320 124 331 119.5 338C116.5 322 116 304 117 290ZM114.8 290C108.5 287.5 105 298 105.5 312C106 324 109.5 335 117 341C116 322 115.5 304 114.8 290Z'
 };
-const MIRROR = 'matrix(-1 0 0 1 200 0)';
-const both = html => `<g>${html}</g><g transform="${MIRROR}">${html}</g>`;
 /* Prechody jednotlivých farieb: ružová do oranžovej, fialová do ružovej, zelená do limetkovej... */
 const PAL = { blue:['#2f7bff', '#25e0ff'], violet:['#8a55ff', '#ff6bf5'], green:['#00cf7a', '#c9ff3d'], orange:['#ff5a1f', '#ffc02e'], teal:['#00cfc0', '#4aa8ff'], yellow:['#ffc400', '#ff8a2b'], pink:['#ff3d85', '#ffa552'], steel:['#9fb0d0', '#e3eaf8'] };
-document.body.insertAdjacentHTML('afterbegin', `<svg class="pg" aria-hidden="true"><rect class="z" width="100%" height="100%"/><rect class="b" width="100%" height="100%"/><rect class="a" width="100%" height="100%"/></svg><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-  <linearGradient id="sh" x1="0" y1="0" x2=".6" y2="1"><stop stop-color="#ccd3e4"/><stop offset="1" stop-color="#98a1bc"/></linearGradient>
-  <linearGradient id="hi" x1="0" y1="0" x2=".6" y2="1"><stop stop-color="#fff" stop-opacity=".38"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#141723" stop-opacity=".25"/></linearGradient>
-  ${Object.entries(PAL).map(([k, [a, b]]) => `<linearGradient id="g-${k}" x1="0" y1=".15" x2="1" y2=".85"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>
-  <radialGradient id="r1-${k}" cx=".95" cy="0" r=".62"><stop stop-color="${a}" stop-opacity=".72"/><stop offset="1" stop-color="${a}" stop-opacity="0"/></radialGradient><radialGradient id="r2-${k}" cx="0" cy=".04" r=".55"><stop stop-color="${b}" stop-opacity=".34"/><stop offset="1" stop-color="${b}" stop-opacity="0"/></radialGradient>`).join('')}</defs>
-  ${[['bf', FRONT], ['bb', BACK]].map(([id, m]) => `<symbol id="${id}" viewBox="0 0 200 400">${both(`<path class="sk" d="${OUTLINE}"/>${Object.values(m).map(d => `<path class="ms" d="${d}"/>`).join('')}`)}</symbol>`).join('')}</svg>`);
+/* Vykreslí obrázok raz a potom ho používa z pamäte */
+const pics = {};
+function picture(key, w, h, draw) {
+  if (!pics[key]) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); pics[key] = c.toDataURL('image/png'); }
+  return pics[key];
+}
+/* Farebná plocha: g = plný prechod, m = stlmený prechod, s = pozadie figúrky, w = priesvitná biela */
+const surface = (kind, k) => picture(`${kind}-${k}`, 240, 240, (c, w, h) => {
+  const [a, b] = PAL[k] || PAL.blue, g = c.createLinearGradient(0, h * .15, w, h * .85);
+  g.addColorStop(0, a); g.addColorStop(1, b);
+  if (kind !== 'g' && kind !== 'w') { c.fillStyle = '#1b1e2a'; c.fillRect(0, 0, w, h); }
+  c.globalAlpha = { g:1, m:.62, s:.46, w:.4 }[kind]; c.fillStyle = kind === 'w' ? '#fff' : kind === 's' ? a : g; c.fillRect(0, 0, w, h);
+});
+/* Pozadie celej appky s farebnou žiarou hore */
+const backdrop = k => picture(`p-${k}`, 270, 480, (c, w, h) => {
+  const [a, b] = PAL[k] || PAL.blue; c.fillStyle = '#10121a'; c.fillRect(0, 0, w, h);
+  for (const [col, x, y, rad, al] of [[b, 0, .03, .62, '4d'], [a, w * .95, 0, .72, 'a6']]) {
+    const g = c.createRadialGradient(x, y * h, 0, x, y * h, rad * w * 1.15); g.addColorStop(0, col + al); g.addColorStop(1, col + '00'); c.fillStyle = g; c.fillRect(0, 0, w, h);
+  }
+});
+document.body.insertAdjacentHTML('afterbegin', '<img class="pg" id="pg" alt="" aria-hidden="true">');
 /* Partia: svaly, ktoré sa zafarbia spredu (f) a zozadu (b) */
 const MUS = {
   'Hrudník':{ f:['chest'] }, 'Ramená':{ f:['delt'], b:['deltb'] }, 'Biceps':{ f:['bic'] }, 'Brucho':{ f:['abs', 'obl'] },
@@ -769,21 +775,41 @@ const region = name => SPECIAL.find(([re]) => re.test(name.toLocaleLowerCase('sk
 /* Farba svalu je všade rovnaká: v zozname, v pláne aj na karte dňa */
 const HUE = { 'Hrudník':'#ff2f6d', 'Chrbát':'#1f74ff', 'Nohy':'#00c46a', 'Ramená':'#ff7a00', 'Biceps':'#9a3dff', 'Triceps':'#00b8c4', 'Brucho':'#ffc400', quad:'#00c46a', add:'#00c46a', hams:'#00c46a', glute:'#e64dff', calf:'#a4d600', low:'#1f74ff', trap:'#ff7a00', rear:'#ff7a00' };
 const PART = { quad:'Predné stehná', add:'Vnútorné stehná', hams:'Zadné stehná', glute:'Zadok', calf:'Lýtka', low:'Chrbát a nohy', trap:'Trapézy', rear:'Zadné ramená' };
-/* Celá postava spredu aj zozadu so zafarbenými svalmi */
-function fig(keys) {
-  const side = v => {
-    const m = v === 'f' ? FRONT : BACK, seen = new Set();
-    const lit = keys.map(k => (MUS[k]?.[v] || []).filter(x => !seen.has(x) && seen.add(x)).map(x => `<path class="hit" style="fill:${HUE[k]}" d="${m[x]}"/><path class="glo" d="${m[x]}"/>`).join('')).join('');
-    return `<use href="#b${v}" width="200" height="400"/>${both(lit)}`;
-  };
-  return `<svg class="fg" viewBox="36 2 262 394" aria-hidden="true">${side('f')}<g transform="translate(134 0)">${side('b')}</g></svg>`;
+/* Prechod cez rozmery svalu, aby pôsobil plasticky */
+function shade(c, d, stops) {
+  const n = d.match(/-?[\d.]+/g).map(Number), x = n.filter((_, i) => i % 2 === 0), y = n.filter((_, i) => i % 2), x0 = Math.min(...x), y0 = Math.min(...y);
+  const g = c.createLinearGradient(x0, y0, x0 + (Math.max(...x) - x0) * .6, Math.max(...y)); stops.forEach(([p, col]) => g.addColorStop(p, col)); return g;
 }
-const legend = keys => `<div class="legend2">${keys.filter(k => HUE[k]).map(k => `<span><svg width="13" height="13" viewBox="0 0 13 13" aria-hidden="true"><circle cx="6.5" cy="6.5" r="6.5" fill="${HUE[k]}"/></svg>${PART[k] || k}</span>`).join('')}</div>`;
-const stage = keys => `<div class="stage">${fig(keys)}<p><span>Spredu</span><span>Zozadu</span></p></div>`;
+/* Celá postava spredu aj zozadu so zafarbenými svalmi */
+function fig(keys, big) {
+  const W = big ? 640 : 262, src = picture(`f-${big ? 'b' : 's'}-${keys.join()}`, W, Math.round(W * 394 / 262), c => {
+    c.scale(W / 262, W / 262); c.translate(-36, -2);
+    [['f', FRONT, 0], ['b', BACK, 134]].forEach(([v, m, dx]) => {
+      const lit = {}; for (const k of keys) for (const x of MUS[k]?.[v] || []) lit[x] ??= HUE[k];
+      for (const flip of [false, true]) {
+        c.save(); c.translate(dx, 0); if (flip) { c.translate(200, 0); c.scale(-1, 1); }
+        c.fillStyle = '#7a84a3'; c.fill(new Path2D(OUTLINE));
+        for (const [name, d] of Object.entries(m)) {
+          const p = new Path2D(d);
+          c.fillStyle = lit[name] || shade(c, d, [[0, '#ccd3e4'], [1, '#98a1bc']]); c.fill(p);
+          if (lit[name]) { c.fillStyle = shade(c, d, [[0, 'rgba(255,255,255,.38)'], [.55, 'rgba(255,255,255,0)'], [1, 'rgba(20,23,35,.25)']]); c.fill(p); }
+          c.lineWidth = .9; c.strokeStyle = lit[name] ? 'rgba(20,23,35,.6)' : '#59627f'; c.stroke(p);
+        }
+        c.restore();
+      }
+    });
+  });
+  return `<img class="fg" src="${src}" width="262" height="394" alt="" decoding="sync">`;
+}
+const legend = keys => `<div class="legend2">${keys.filter(k => HUE[k]).map(k => `<span><i style="background:${HUE[k]}"></i>${PART[k] || k}</span>`).join('')}</div>`;
+const stage = keys => `<div class="stage">${fig(keys, true)}<p><span>Spredu</span><span>Zozadu</span></p></div>`;
 const GROUP_BY = new Map(Object.entries(CATALOG).flatMap(([g, l]) => l.map(n => [n.replace('*', '').toLocaleLowerCase('sk'), g])));
-const groupName = name => GROUP_BY.get(name.toLocaleLowerCase('sk')) || Object.values(S.exercises).find(e => sameName(e.name, name))?.g || null;
+/* Partia podľa slov v názve, pre vlastné cviky a dni; dá sa písať aj bez diakritiky */
+const WORDS = [['Triceps', /tric/], ['Biceps', /bic|kladiv|hammer|curl/], ['Ramená', /ramen|ramien|hlav|upaz|predpaz|shoulder|delt/], ['Nohy', /noh|drep|squat|leg|steh|lytk|vypad|zadok|hip|predkop|zakop/], ['Brucho', /bruch|brus|skrac|plank|abs/], ['Chrbát', /chrb|tah|zhyb|vesl|back|row|pull/], ['Hrudník', /hrud|cec|prs|bench|tlak|klik|peck|rozpaz|chest|push/]];
+const guess = name => WORDS.filter(([, re]) => re.test(plain(name))).map(([g]) => g);
+const groupName = name => GROUP_BY.get(name.toLocaleLowerCase('sk')) || Object.values(S.exercises).find(e => sameName(e.name, name))?.g || guess(name)[0] || null;
 const tile = (name, size = '', extra = '') => { const g = groupName(name); return `<span class="mus ${size} c-${GCOL[g] || 'steel'}">${g ? fig([region(name)]) : ic('dumb')}${extra}</span>`; };
-const dayGroups = d => { const g = [...new Set(d.items.map(i => region(exName(i.ex))).filter(Boolean))]; return g.length ? g : Object.keys(CATALOG).filter(x => d.name.toLocaleLowerCase('sk').includes(x.toLocaleLowerCase('sk'))); };
+const dayGroups = d => { const g = [...new Set(d.items.map(i => region(exName(i.ex))).filter(Boolean))]; return g.length ? g : guess(d.name); };
 const dayTile = d => `<span class="mus solid l">${fig(dayGroups(d))}</span>`;
 const bodyweight = name => Object.values(CATALOG).some(l => l.includes(name + '*'));
 const findEx = name => Object.keys(S.exercises).find(id => sameName(exName(id), name));
@@ -1296,10 +1322,14 @@ async starter() {
   }
 };
 
-/* Každej farebnej ploche dokreslí SVG pozadie, aj po prekreslení obrazovky */
-const PAINT = '.go,.legend2 span,.mus .cntr:not(.full),.seg button,.top,.bars i,.steps i,.week i,.btn.main,.whead,.today header,.win,.mus.solid,.cal .did,.week .did i,.sw button,.steps .fin i,.cntr.full,.plan-h,.key .kd,.plate,.card,.rest,.empty,.day,.st,.stat,.mus:not(.solid),dialog,.today,.btn:not(.main):not(.ghost):not(.line),.wbox,.strip button,.inpw,.wd button,.cnt,nav,nav button,.b-pr';
+/* Každej farebnej ploche vloží obrázok na pozadie, aj po prekreslení obrazovky */
+const PAINT = '.btn.main,.whead,.today header,.win,.mus.solid,.cal .did,.week .did i,.sw button,.steps .fin i,.cntr.full,.plan-h,.key .kd,.plate,.b-pr,.strip button,.wd button,.seg button,.bars button i,nav button,.st,.day,.stat,.mus:not(.solid)';
 function paintAll() {
-  for (const el of document.querySelectorAll(PAINT)) if (!el.querySelector(':scope>.bx')) el.insertAdjacentHTML('afterbegin', '<svg class="bx" aria-hidden="true"><rect width="100%" height="100%"/><rect class="t" width="100%" height="100%"/></svg>');
+  for (const el of document.querySelectorAll(PAINT)) {
+    if (el.querySelector(':scope>.bx')) continue;
+    const kind = el.matches('.plan-h .mus') ? 'w' : el.matches('.mus:not(.solid)') ? 's' : el.matches('.st,.day,.stat') ? 'm' : 'g';
+    el.insertAdjacentHTML('afterbegin', `<img class="bx" alt="" aria-hidden="true" decoding="sync" src="${surface(kind, getComputedStyle(el).getPropertyValue('--k').trim())}">`);
+  }
 }
 new MutationObserver(paintAll).observe(document.body, { childList:true, subtree:true });
 
