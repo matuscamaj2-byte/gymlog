@@ -172,7 +172,9 @@ main{max-width:430px;margin:auto;padding:8px 12px calc(var(--nav) + var(--safe) 
 .panel>.btn,.setup>.btn{margin-top:10px} .panel>.btn.main,.setup>.btn.main{margin-top:16px}
 .prow{width:100%;min-height:56px;display:flex;align-items:center;gap:10px;text-align:left;padding:6px 4px;border-top:1px solid var(--line)}
 .prow>svg{color:var(--muted)} .prow.in>svg{color:var(--up)}
-#plist{min-height:46dvh;margin-top:8px}
+#plist{min-height:46dvh;margin-top:4px}
+.tools.tools{margin-top:10px} .tools:empty{display:none} .strip.tools button{height:40px;font-size:14px;padding:0 14px;border-radius:20px}
+.ph{font:800 19px/1.2 var(--num);margin:16px 2px 6px}
 
 /* ---------- Tréning krok po kroku ---------- */
 .steps{display:flex;gap:5px;margin:0 2px 4px}
@@ -589,15 +591,7 @@ const RANKS = [['Bronze', '#ffb184', '#a2521f'], ['Silver', '#f4f7ff', '#8794b0'
 const STEPS = [0, .3, .42, .55, .69, .84, 1];   // podiel z úrovne Champion, od ktorého sa začína daný rank
 /* Úroveň Champion: násobok telesnej váhy pre odhadované maximum (e1RM) muža s 80 kg.
    Pri jednoručkách sa ráta váha jednej. Zoznam čísel = opakovania pre cviky s vlastnou váhou. */
-const CHAMP = {
-  'Bench press':2, 'Tlaky na šikmej lavičke':1.7, 'Tlaky s jednoručkami':.85, 'Šikmé tlaky s jednoručkami':.75, 'Tlaky na stroji':2.1, 'Rozpažovanie s jednoručkami':.45, 'Rozpažovanie na kladkách':.55, 'Peck deck':1.5, 'Kliky':[0, 12, 22, 35, 50, 70, 95], 'Kliky na bradlách':[0, 6, 12, 19, 28, 39, 52],
-  'Mŕtvy ťah':3.1, 'Zhyby':[0, 4, 8, 13, 18, 24, 31], 'Sťahovanie kladky na hrudník':1.65, 'Príťahy veľkej činky v predklone':1.7, 'Príťahy jednoručky':.9, 'Príťahy spodnej kladky':1.75, 'Príťahy na stroji':1.8, 'T-bar príťahy':1.75, 'Pullover na kladke':.95, 'Hyperextenzia':[0, 12, 20, 30, 42, 58, 78],
-  'Drep':2.6, 'Predný drep':2.1, 'Legpress':5.2, 'Hack drep':3.3, 'Rumunský mŕtvy ťah':2.4, 'Výpady s jednoručkami':.65, 'Bulharský drep':.65, 'Predkopávanie':1.9, 'Zakopávanie':1.45, 'Hip thrust':3.4, 'Výpony na lýtka v stoji':2.9, 'Výpony na lýtka v sede':2.1, 'Priťahovanie stehien na stroji':2, 'Odťahovanie stehien na stroji':2,
-  'Tlaky nad hlavu':1.3, 'Tlaky nad hlavu s jednoručkami':.6, 'Tlaky na ramená na stroji':1.5, 'Upažovanie s jednoručkami':.28, 'Upažovanie na kladke':.27, 'Upažovanie v predklone':.27, 'Face pull':.75, 'Predpažovanie':.32, 'Pokrčenie ramien':2.8,
-  'Bicepsový zdvih s EZ činkou':.92, 'Bicepsový zdvih s jednoručkami':.41, 'Kladivový zdvih':.47, 'Bicepsový zdvih na kladke':.95, 'Zdvih na Scottovej lavici':.8, 'Koncentrovaný zdvih':.35,
-  'Stláčanie kladky na triceps':1.05, 'Stláčanie lana na triceps':.9, 'Francúzsky tlak':.9, 'Tricepsový tlak nad hlavou':.75, 'Bench press úzkym úchopom':1.75, 'Kliky na lavičke':[0, 12, 22, 34, 48, 65, 85],
-  'Skracovačky':[0, 18, 32, 50, 72, 100, 140], 'Skracovačky na kladke':1.35, 'Zdvíhanie nôh vo vise':[0, 6, 11, 17, 24, 32, 42], 'Zdvíhanie nôh v ľahu':[0, 12, 20, 30, 43, 60, 80], 'Ruské rotácie':.5, 'Brušné koliesko':[0, 6, 11, 18, 26, 36, 50]
-};
+const CHAMP = {};   // naplní sa z knižnice cvikov nižšie
 /* Vlastné cviky: odhad podľa partie [činka alebo stroj, jednoručky] */
 const CHAMP_GROUP = { 'Hrudník':[1.7, .75], 'Chrbát':[1.65, .85], 'Nohy':[2.2, .65], 'Ramená':[1.1, .5], 'Biceps':[.85, .41], 'Triceps':[.9, .4], 'Brucho':[1.1, .45] };
 const bodyKg = () => S.settings.bw || 80;
@@ -826,16 +820,57 @@ function scheduleSheet() {
 /* Zmena rozvrhu platí odo dneška, staré dni sa spätne neoznačia ako vynechané. */
 function setDays(day, wd) { if (String(day.wd) !== String(wd)) { day.wd = wd; day.since = dkey(new Date()); } }
 
-/* ---- Katalóg cvikov (* = zvyčajne bez závažia) ---- */
-const CATALOG = {
-  'Hrudník': ['Bench press', 'Tlaky na šikmej lavičke', 'Tlaky s jednoručkami', 'Šikmé tlaky s jednoručkami', 'Tlaky na stroji', 'Rozpažovanie s jednoručkami', 'Rozpažovanie na kladkách', 'Peck deck', 'Kliky*', 'Kliky na bradlách*'],
-  'Chrbát': ['Mŕtvy ťah', 'Zhyby*', 'Sťahovanie kladky na hrudník', 'Príťahy veľkej činky v predklone', 'Príťahy jednoručky', 'Príťahy spodnej kladky', 'Príťahy na stroji', 'T-bar príťahy', 'Pullover na kladke', 'Hyperextenzia*'],
-  'Nohy': ['Drep', 'Predný drep', 'Legpress', 'Hack drep', 'Rumunský mŕtvy ťah', 'Výpady s jednoručkami', 'Bulharský drep', 'Predkopávanie', 'Zakopávanie', 'Hip thrust', 'Výpony na lýtka v stoji', 'Výpony na lýtka v sede', 'Priťahovanie stehien na stroji', 'Odťahovanie stehien na stroji'],
-  'Ramená': ['Tlaky nad hlavu', 'Tlaky nad hlavu s jednoručkami', 'Tlaky na ramená na stroji', 'Upažovanie s jednoručkami', 'Upažovanie na kladke', 'Upažovanie v predklone', 'Face pull', 'Predpažovanie', 'Pokrčenie ramien'],
-  'Biceps': ['Bicepsový zdvih s EZ činkou', 'Bicepsový zdvih s jednoručkami', 'Kladivový zdvih', 'Bicepsový zdvih na kladke', 'Zdvih na Scottovej lavici', 'Koncentrovaný zdvih'],
-  'Triceps': ['Stláčanie kladky na triceps', 'Stláčanie lana na triceps', 'Francúzsky tlak', 'Tricepsový tlak nad hlavou', 'Bench press úzkym úchopom', 'Kliky na lavičke*'],
-  'Brucho': ['Skracovačky*', 'Skracovačky na kladke', 'Zdvíhanie nôh vo vise*', 'Zdvíhanie nôh v ľahu*', 'Ruské rotácie', 'Brušné koliesko*']
+/* ---- Knižnica cvikov: partia > náčinie > cvik ----
+   Číslo je latka pre najvyšší rank (viď RANKY): násobok telesnej váhy, pri cvikoch s vlastnou váhou opakovania.
+   Pri jednoručkách a cvikoch jednou rukou alebo nohou sa ráta váha na jednu stranu. */
+const LIBRARY = {
+  'Hrudník': {
+    'Činky': { 'Bench press':2, 'Tlaky na šikmej lavičke':1.7, 'Tlaky na negatívnej lavičke':2.05, 'Tlaky s jednoručkami':.85, 'Šikmé tlaky s jednoručkami':.75, 'Negatívne tlaky s jednoručkami':.85, 'Rozpažovanie s jednoručkami':.45, 'Šikmé rozpažovanie s jednoručkami':.4, 'Pullover s jednoručkou':.6 },
+    'Stroje': { 'Tlaky na stroji':2.1, 'Šikmé tlaky na stroji':1.8, 'Peck deck':1.5, 'Bench press na multipresse':2, 'Šikmé tlaky na multipresse':1.7 },
+    'Kladky': { 'Rozpažovanie na kladkách':.55, 'Rozpažovanie na kladkách zhora':.6, 'Rozpažovanie na kladkách zdola':.4, 'Rozpažovanie na kladkách na lavičke':.45, 'Tlaky na kladkách':.7 },
+    'Vlastná váha': { 'Kliky':[0, 12, 22, 35, 50, 70, 95], 'Kliky na bradlách':[0, 6, 12, 19, 28, 39, 52], 'Kliky s nohami na lavičke':[0, 10, 19, 30, 43, 60, 80] }
+  },
+  'Chrbát': {
+    'Horná kladka': { 'Sťahovanie kladky na hrudník':1.65, 'Sťahovanie kladky, široká tyč':1.6, 'Sťahovanie kladky, V-nadstavec':1.7, 'Sťahovanie kladky, úzky podhmat':1.65, 'Sťahovanie kladky, neutrálny úchop':1.65, 'Sťahovanie kladky jednou rukou':.85, 'Pullover na kladke':.95, 'Pullover na kladke s lanom':.85 },
+    'Spodná kladka': { 'Príťahy spodnej kladky':1.75, 'Príťahy spodnej kladky, V-nadstavec':1.8, 'Príťahy spodnej kladky, široká tyč':1.6, 'Príťahy spodnej kladky, rovná tyč podhmatom':1.65, 'Príťahy spodnej kladky, neutrálny široký úchop':1.7, 'Príťahy spodnej kladky s lanom':1.4, 'Príťahy spodnej kladky jednou rukou':.85 },
+    'Činky': { 'Mŕtvy ťah':3.1, 'Mŕtvy ťah sumo':3.1, 'Príťahy veľkej činky v predklone':1.7, 'Príťahy veľkej činky podhmatom':1.65, 'Pendlay príťahy':1.6, 'Príťahy jednoručky':.9, 'Príťahy jednoručiek na šikmej lavičke':.75, 'T-bar príťahy':1.75, 'T-bar príťahy, V-nadstavec':1.75, 'T-bar príťahy, široký úchop':1.6 },
+    'Stroje': { 'Príťahy na stroji':1.8, 'Príťahy na stroji jednou rukou':.95, 'Sťahovanie zhora na stroji':1.8 },
+    'Vlastná váha': { 'Zhyby':[0, 4, 8, 13, 18, 24, 31], 'Zhyby širokým úchopom':[0, 3, 7, 11, 16, 22, 28], 'Zhyby podhmatom':[0, 4, 9, 14, 20, 26, 33], 'Zhyby, V-nadstavec':[0, 4, 9, 14, 19, 25, 32], 'Príťahy pod tyčou':[0, 8, 14, 21, 30, 41, 55], 'Hyperextenzia':[0, 12, 20, 30, 42, 58, 78] }
+  },
+  'Nohy': {
+    'Činky': { 'Drep':2.6, 'Predný drep':2.1, 'Goblet drep':.9, 'Rumunský mŕtvy ťah':2.4, 'Rumunský mŕtvy ťah s jednoručkami':.95, 'Good morning':1.4, 'Výpady s jednoručkami':.65, 'Výpady s veľkou činkou':1.3, 'Bulharský drep':.65, 'Výstupy na lavičku s jednoručkami':.6, 'Hip thrust':3.4 },
+    'Stroje': { 'Legpress':5.2, 'Legpress jednou nohou':2.7, 'Hack drep':3.3, 'Pendulum drep':2.8, 'Drep na multipresse':2.6, 'Predkopávanie':1.9, 'Predkopávanie jednou nohou':.95, 'Zakopávanie':1.45, 'Zakopávanie v sede':1.5, 'Zakopávanie v ľahu':1.35, 'Hip thrust na stroji':3.6, 'Priťahovanie stehien na stroji':2, 'Odťahovanie stehien na stroji':2 },
+    'Kladky': { 'Zanožovanie na kladke':.5, 'Unožovanie na kladke':.35, 'Ťah medzi nohami s lanom':1.2 },
+    'Lýtka': { 'Výpony na lýtka v stoji':2.9, 'Výpony na lýtka v sede':2.1, 'Výpony na legpresse':4.2, 'Výpony na multipresse':2.8 }
+  },
+  'Ramená': {
+    'Činky': { 'Tlaky nad hlavu':1.3, 'Tlaky nad hlavu s jednoručkami':.6, 'Arnoldove tlaky':.5, 'Upažovanie s jednoručkami':.28, 'Upažovanie v predklone':.27, 'Predpažovanie':.32, 'Predpažovanie s kotúčom':.4, 'Príťahy k brade s EZ činkou':.9, 'Pokrčenie ramien':2.8, 'Pokrčenie ramien s jednoručkami':1 },
+    'Stroje': { 'Tlaky na ramená na stroji':1.5, 'Tlaky nad hlavu na multipresse':1.4, 'Upažovanie na stroji':.7, 'Zadné ramená na stroji':1.1 },
+    'Kladky': { 'Upažovanie na kladke':.27, 'Upažovanie na kladke s manžetou':.27, 'Face pull':.75, 'Zadné ramená na kladkách':.25, 'Predpažovanie na kladke s lanom':.5, 'Príťahy k brade na kladke':.85 }
+  },
+  'Biceps': {
+    'Činky': { 'Bicepsový zdvih s EZ činkou':.92, 'Bicepsový zdvih s veľkou činkou':.95, 'Bicepsový zdvih s jednoručkami':.41, 'Bicepsový zdvih na šikmej lavičke':.36, 'Kladivový zdvih':.47, 'Zdvih na Scottovej lavici':.8, 'Scottova lavica s jednoručkou':.36, 'Koncentrovaný zdvih':.35, 'Zottmanov zdvih':.35 },
+    'Kladky': { 'Bicepsový zdvih na kladke':.95, 'Bicepsový zdvih na kladke, EZ tyč':.95, 'Bicepsový zdvih na kladke, rovná tyč':.95, 'Kladivový zdvih na kladke s lanom':.85, 'Bicepsový zdvih na kladke jednou rukou':.42, 'Bayesian zdvih na kladke':.38, 'Zdvih na horných kladkách':.4 },
+    'Stroje': { 'Bicepsový zdvih na stroji':1 }
+  },
+  'Triceps': {
+    'Kladky': { 'Stláčanie kladky na triceps':1.05, 'Stláčanie kladky, V-nadstavec':1.1, 'Stláčanie kladky, rovná tyč':1.05, 'Stláčanie lana na triceps':.9, 'Stláčanie kladky podhmatom':.8, 'Stláčanie kladky jednou rukou':.42, 'Tricepsový tlak nad hlavou s lanom':.85, 'Zanožovanie na triceps na kladke':.25 },
+    'Činky': { 'Francúzsky tlak':.9, 'Francúzsky tlak s jednoručkami':.35, 'Tricepsový tlak nad hlavou':.75, 'Bench press úzkym úchopom':1.75, 'Kopnutie na triceps s jednoručkou':.22 },
+    'Stroje': { 'Triceps na stroji':1.4, 'Bradlá na stroji':2.2 },
+    'Vlastná váha': { 'Kliky na lavičke':[0, 12, 22, 34, 48, 65, 85], 'Diamantové kliky':[0, 8, 16, 26, 38, 53, 72] }
+  },
+  'Brucho': {
+    'Vlastná váha': { 'Skracovačky':[0, 18, 32, 50, 72, 100, 140], 'Bicyklové skracovačky':[0, 20, 35, 55, 80, 110, 150], 'Zdvíhanie nôh vo vise':[0, 6, 11, 17, 24, 32, 42], 'Zdvíhanie kolien vo vise':[0, 10, 17, 25, 35, 47, 62], 'Zdvíhanie nôh v ľahu':[0, 12, 20, 30, 43, 60, 80], 'Brušné koliesko':[0, 6, 11, 18, 26, 36, 50] },
+    'Kladky a stroje': { 'Skracovačky na kladke':1.35, 'Skracovačky na stroji':1.3, 'Rotácie na kladke':.6, 'Rotácie na stroji':1.2 },
+    'Činky': { 'Ruské rotácie':.5, 'Úklony s jednoručkou':.9 }
+  }
 };
+/* Odvodené zoznamy; hviezdička značí cvik zvyčajne bez závažia */
+const CATALOG = {}, TOOL = {};
+for (const [g, tools] of Object.entries(LIBRARY)) {
+  CATALOG[g] = [];
+  for (const [t, list] of Object.entries(tools)) for (const [n, v] of Object.entries(list)) { CHAMP[n] = v; TOOL[n] = t; CATALOG[g].push(n + (Array.isArray(v) ? '*' : '')); }
+}
 const DAY_NAMES = ['Push', 'Pull', 'Nohy', 'Hrudník', 'Chrbát', 'Ramená', 'Biceps', 'Triceps', 'Brucho', 'Ruky', 'Vrch tela', 'Spodok tela', 'Celé telo'];
 const DAY_GROUP = { push:'Hrudník', pull:'Chrbát', legs:'Nohy', nohy:'Nohy', 'hrudník':'Hrudník', 'chrbát':'Chrbát', 'ramená':'Ramená', ruky:'Biceps', 'spodok tela':'Nohy' };
 const GCOL = { 'Hrudník':'pink', 'Chrbát':'blue', 'Nohy':'green', 'Ramená':'orange', 'Biceps':'violet', 'Triceps':'teal', 'Brucho':'yellow' };
@@ -894,7 +929,7 @@ const MUS = {
   quad:{ f:['quad'] }, add:{ f:['add'] }, hams:{ b:['ham'] }, glute:{ b:['glute'] }, calf:{ b:['calf'] }, low:{ b:['trapb', 'lat', 'glute', 'ham'] }, trap:{ f:['trap'], b:['trapb'] }, rear:{ b:['deltb'] }
 };
 /* Niektoré cviky v partii zaberajú na iné svaly, než je pre ňu bežné */
-const SPECIAL = [[/^výpony/, 'calf'], [/^predkopávanie/, 'quad'], [/^priťahovanie stehien/, 'add'], [/^(zakopávanie|rumunský)/, 'hams'], [/^(hip thrust|odťahovanie)/, 'glute'], [/^(mŕtvy ťah|hyperextenzia)/, 'low'], [/^pokrčenie/, 'trap'], [/^(face pull|upažovanie v predklone)/, 'rear']];
+const SPECIAL = [[/^výpony/, 'calf'], [/^predkopávanie/, 'quad'], [/^priťahovanie stehien/, 'add'], [/^(zakopávanie|rumunský|good morning)/, 'hams'], [/^(hip thrust|odťahovanie|unožovanie|zanožovanie na kladke|ťah medzi)/, 'glute'], [/^(mŕtvy ťah|hyperextenzia)/, 'low'], [/^pokrčenie/, 'trap'], [/^(face pull|upažovanie v predklone|zadné ramená)/, 'rear']];
 const region = name => SPECIAL.find(([re]) => re.test(name.toLocaleLowerCase('sk')))?.[1] || groupName(name);
 /* Farba svalu je všade rovnaká: v zozname, v pláne aj na karte dňa */
 const HUE = { 'Hrudník':'#ff2f6d', 'Chrbát':'#1f74ff', 'Nohy':'#00c46a', 'Ramená':'#ff7a00', 'Biceps':'#9a3dff', 'Triceps':'#00b8c4', 'Brucho':'#ffc400', quad:'#00c46a', add:'#00c46a', hams:'#00c46a', glute:'#e64dff', calf:'#a4d600', low:'#1f74ff', trap:'#ff7a00', rear:'#ff7a00' };
@@ -1140,17 +1175,24 @@ function pickSheet(dayId, group, mode) {
   if (!group && hit.length) Q.group = hit[0];
   const groups = [...hit, ...(mine ? ['Moje'] : []), ...cat.filter(g => !hit.includes(g))];
   sheet(mode === 'work' ? 'Vyber cvik' : `Cviky na ${day.name}`, `<div class="c-${day.color}"><div class="strip txt">${groups.map(g => `<button type="button" data-act="group" data-g="${g}" aria-pressed="${g === Q.group}">${g}</button>`).join('')}</div>
-    <input class="inp" id="psearch" style="margin-top:10px" maxlength="60" autocomplete="off" enterkeyhint="done" placeholder="Hľadať alebo napísať vlastný" aria-label="Hľadať cvik"><div id="plist"></div>
+    <input class="inp" id="psearch" style="margin-top:10px" maxlength="60" autocomplete="off" enterkeyhint="done" placeholder="Hľadať, napr. V-nadstavec" aria-label="Hľadať cvik"><div class="strip txt tools" id="ptools"></div><div id="plist"></div>
     ${mode === 'plan' ? '<button class="btn main big wide" data-act="close">Hotovo</button>' : ''}</div>`);
   drawPick(); center(dlg);
 }
 const plain = s => s.toLocaleLowerCase('sk').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 function drawPick() {
   const day = S.days.find(d => d.id === Q.day), q = Q.q.trim(), all = Object.values(CATALOG).flat().map(n => n.replace('*', '')), own = Object.keys(S.exercises).map(exName);
-  let list = q ? [...new Map([...own, ...all].map(n => [plain(n), n])).values()].filter(n => plain(n).includes(plain(q)))
-    : Q.group === 'Moje' ? own.sort((a, b) => a.localeCompare(b, 'sk')) : CATALOG[Q.group].map(n => n.replace('*', ''));
   const inDay = n => day.items.some(i => sameName(exName(i.ex), n));
-  $('plist').innerHTML = list.map(n => `<button class="prow ${inDay(n) ? 'in' : ''}" data-act="choose" data-n="${esc(n)}">${tile(n, 'm')}<span class="grow">${esc(n)}</span>${ic(inDay(n) ? 'ok' : 'plus', 22)}</button>`).join('')
+  const row = n => `<button class="prow ${inDay(n) ? 'in' : ''}" data-act="choose" data-n="${esc(n)}">${tile(n, 'm')}<span class="grow">${esc(n).replace(/\S+-nadstavec/, '<span style="white-space:nowrap">$&</span>')}</span>${ic(inDay(n) ? 'ok' : 'plus', 22)}</button>`;
+  const tools = !q && LIBRARY[Q.group] ? Object.keys(LIBRARY[Q.group]) : [];
+  if (!tools.includes(Q.tool)) Q.tool = '';
+  $('ptools').innerHTML = tools.length ? ['', ...tools].map(t => `<button type="button" data-act="tool" data-t="${t}" aria-pressed="${t === Q.tool}">${t || 'Všetko'}</button>`).join('') : '';
+  if (tools.length) { $('plist').innerHTML = tools.filter(t => !Q.tool || t === Q.tool).map(t => `<h3 class="ph">${t}</h3>${Object.keys(LIBRARY[Q.group][t]).map(row).join('')}`).join(''); return; }
+  // Hľadanie: stačia časti slov v ľubovoľnom poradí, aj partia alebo náčinie ("chrbat v nadstavec")
+  const words = plain(q).split(/[\s,-]+/).filter(Boolean).map(w => w.length > 3 ? w.slice(0, -1) : w),   // bez koncovky: lano nájde aj lanom
+     text = n => plain(`${n} ${groupName(n) || ''} ${TOOL[n] || ''}`).replace(/[,-]/g, ' ');
+  const list = q ? [...new Map([...own, ...all].map(n => [plain(n), n])).values()].filter(n => words.every(w => w.length < 2 ? ` ${text(n)}`.includes(` ${w}`) : text(n).includes(w))) : own.sort((a, b) => a.localeCompare(b, 'sk'));
+  $('plist').innerHTML = list.map(row).join('')
     + (q && !list.some(n => sameName(n, q)) ? `<button class="prow" data-act="choose" data-n="${esc(q)}"><span class="grow">Pridať vlastný: <b>${esc(q)}</b></span>${ic('plus', 22)}</button>` : '');
 }
 /* Váha, opakovania a série hneď po výbere cviku */
@@ -1400,7 +1442,8 @@ async starter() {
     const { day, ex } = el.dataset, it = S.days.find(d => d.id === day).items.find(i => i.ex === ex), s = suggest(ex, it);
     Q = { day, ex, name:exName(ex), mode:'edit', sets:it.sets, w:it.w ?? s.w, r:it.r ?? s.r }; setupSheet();
   },
-  group(el) { Q.group = el.dataset.g; Q.q = $('psearch').value = ''; el.parentNode.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b === el)); drawPick(); },
+  tool(el) { Q.tool = el.dataset.t; const x = $('ptools').scrollLeft; drawPick(); $('ptools').scrollLeft = x; },
+  group(el) { Q.group = el.dataset.g; Q.tool = ''; $('ptools').scrollLeft = 0; Q.q = $('psearch').value = ''; el.parentNode.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b === el)); drawPick(); },
   choose(el) {
     const name = el.dataset.n.trim(), id = findEx(name), day = S.days.find(d => d.id === Q.day);
     if (id && day.items.some(i => i.ex === id)) {
