@@ -212,7 +212,7 @@ main{max-width:430px;margin:auto;padding:8px 12px calc(var(--nav) + var(--safe) 
 
 /* ---------- Spodná navigácia ---------- */
 nav{position:fixed;z-index:7;left:0;right:0;bottom:0;background:var(--card);padding-bottom:var(--safe)}
-nav div{max-width:430px;margin:auto;height:var(--nav);display:grid;grid-template-columns:repeat(3,1fr)}
+nav div{max-width:430px;margin:auto;height:var(--nav);display:grid;grid-template-columns:repeat(4,1fr)}
 nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:13px;color:var(--muted)}
 nav button svg{padding:3px 15px;width:54px;height:30px;border-radius:15px;transition:background .2s}
 nav button[aria-current=page]{color:var(--text);font-weight:600}
@@ -348,6 +348,15 @@ nav{background:#222636} nav button>.bx{inset:7px auto auto 50%!important;width:5
 .bars button i{background:#2b4270} .steps i,.week i{background:#30364a} .steps .part i{background:color-mix(in srgb,var(--c1) 55%,#30364a)} .steps .skip i{opacity:.4} .steps i{display:block}
 .week .plan i{box-shadow:0 0 0 3px var(--c1)} .b-pr{--k:green}
 .pg{position:fixed;inset:0;width:100%;height:100%;z-index:-2;pointer-events:none;object-fit:fill} html{background:var(--bg)}
+.emb{display:block;flex:none;width:56px;height:56px;object-fit:contain} .emb.s{width:40px;height:40px} .emb.xs{width:30px;height:30px} .emb.xl{width:190px;height:190px;margin:-6px auto -2px}
+.emb.off{filter:grayscale(1) brightness(.55);opacity:.55}
+.rk{text-align:center;border-radius:30px;padding:20px 18px 20px;margin-bottom:12px;background:var(--card);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)} .rk h2{font:800 40px/1.05 var(--num);letter-spacing:-.02em}
+.pb{display:block;height:10px;border-radius:5px;background:#30364a;overflow:hidden} .pb img{display:block;height:100%;min-width:10px;border-radius:5px} .rk .pb{height:14px;border-radius:7px;margin:14px 0 8px}
+.ladder{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center;font-size:10.5px;font-weight:600;color:var(--muted)} .ladder .emb{width:100%;height:auto;aspect-ratio:1} .ladder .on{color:#fff;font-weight:800}
+.gr{display:flex;align-items:center;gap:13px;padding:2px 2px 12px} .gr b{font:800 21px/1.15 var(--num)} .gr .pb{margin-top:8px}
+.er{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;text-align:left;padding:9px 2px;border-top:1px solid var(--line)} .er b{overflow-wrap:anywhere}
+.rcard{display:flex;align-items:center;gap:14px;background:var(--raise);border-radius:22px;padding:14px;margin-bottom:12px} .rcard b{font:800 24px/1.1 var(--num)} .rcard .pb{margin:8px 0 6px}
+.day.rh{margin-bottom:12px;background:var(--card)} .up2{text-align:center;padding:6px 0 14px} .up2 .emb{width:120px;height:120px;margin:auto;animation:pop .5s cubic-bezier(.3,1.7,.5,1)} .up2 b{font:800 25px/1.15 var(--num)}
 .day .muted,.st span{color:#fff} .day{color:#fff}
 /* deň v pláne a v histórii má plnú farebnú hlavičku */
 .plan-h{margin:-16px -14px 10px;padding:14px;border-radius:26px;color:var(--ink)} .plan-h .muted,.plan-h .icb{color:var(--ink)} .plan-h .muted{font-weight:600}
@@ -422,6 +431,8 @@ function validate(d) {
   const st = obj(d.settings) ? d.settings : {};
   out.settings.unit = st.unit === 'lbs' ? 'lbs' : 'kg';
   out.settings.guide = st.guide !== false;
+  if (typeof st.bw === 'number' && st.bw >= 30 && st.bw <= 300) out.settings.bw = st.bw;
+  if (st.sex === 'f' || st.sex === 'm') out.settings.sex = st.sex;
   if (st.seeded === true) out.settings.seeded = true;
 
   if (!obj(d.exercises)) fail('Chýba zoznam cvikov');
@@ -509,6 +520,7 @@ const setText = s => s.w > 0 ? `${fw(s.w)} ${unit()} × ${s.r}` : `${s.r} opak.`
 
 const I = {
   dumb:'<path d="M3 9v6M6 6v12M18 6v12M21 9v6M6 12h12"/>', plan:'<path d="M5 4h14v16H5zM9 9h6M9 13h6M9 17h3"/>',
+  rank:'<path d="M12 3l7 2.500v5.500c0 5-3 8-7 10-4-2-7-5-7-10V5.500zM9 11.500l3-3 3 3M9 15.500l3-3 3 3"/>',
   hist:'<path d="M4 19V5M4 19h16M8 15l4-5 3 3 5-7"/>',
   back:'<path d="M15 5l-7 7 7 7"/>', next:'<path d="M9 5l7 7-7 7"/>', x:'<path d="M6 6l12 12M18 6L6 18"/>',
   ok:'<path d="M5 12.5l4.5 4.5L19 7"/>', plus:'<path d="M12 5v14M5 12h14"/>', copy:'<path d="M8 8h12v12H8zM16 8V4H4v12h4"/>',
@@ -573,8 +585,116 @@ function badges(st, pop) {
 }
 function statusOf(exId, sid) { const h = hist(exId), i = h.findIndex(x => x.sid === sid); return i < 0 ? { first:true } : status(h, i); }
 
+/* ==================== RANKY ==================== */
+const RANKS = [['Bronze', '#ffb184', '#a2521f'], ['Silver', '#f4f7ff', '#8794b0'], ['Gold', '#ffe680', '#e09200'], ['Platinum', '#a8fbff', '#16a3c0'], ['Diamond', '#9cc0ff', '#2f55ff'], ['Elite', '#eab0ff', '#7a1fe0'], ['Champion', '#ffb347', '#f0123c']];
+const STEPS = [0, .3, .42, .55, .69, .84, 1];   // podiel z úrovne Champion, od ktorého sa začína daný rank
+/* Úroveň Champion: násobok telesnej váhy pre odhadované maximum (e1RM) muža s 80 kg.
+   Pri jednoručkách sa ráta váha jednej. Zoznam čísel = opakovania pre cviky s vlastnou váhou. */
+const CHAMP = {
+  'Bench press':2, 'Tlaky na šikmej lavičke':1.7, 'Tlaky s jednoručkami':.85, 'Šikmé tlaky s jednoručkami':.75, 'Tlaky na stroji':2.1, 'Rozpažovanie s jednoručkami':.45, 'Rozpažovanie na kladkách':.55, 'Peck deck':1.5, 'Kliky':[0, 12, 22, 35, 50, 70, 95], 'Kliky na bradlách':[0, 6, 12, 19, 28, 39, 52],
+  'Mŕtvy ťah':3.1, 'Zhyby':[0, 4, 8, 13, 18, 24, 31], 'Sťahovanie kladky na hrudník':1.65, 'Príťahy veľkej činky v predklone':1.7, 'Príťahy jednoručky':.9, 'Príťahy spodnej kladky':1.75, 'Príťahy na stroji':1.8, 'T-bar príťahy':1.75, 'Pullover na kladke':.95, 'Hyperextenzia':[0, 12, 20, 30, 42, 58, 78],
+  'Drep':2.6, 'Predný drep':2.1, 'Legpress':5.2, 'Hack drep':3.3, 'Rumunský mŕtvy ťah':2.4, 'Výpady s jednoručkami':.65, 'Bulharský drep':.65, 'Predkopávanie':1.9, 'Zakopávanie':1.45, 'Hip thrust':3.4, 'Výpony na lýtka v stoji':2.9, 'Výpony na lýtka v sede':2.1, 'Priťahovanie stehien na stroji':2, 'Odťahovanie stehien na stroji':2,
+  'Tlaky nad hlavu':1.3, 'Tlaky nad hlavu s jednoručkami':.6, 'Tlaky na ramená na stroji':1.5, 'Upažovanie s jednoručkami':.28, 'Upažovanie na kladke':.27, 'Upažovanie v predklone':.27, 'Face pull':.75, 'Predpažovanie':.32, 'Pokrčenie ramien':2.8,
+  'Bicepsový zdvih s EZ činkou':.92, 'Bicepsový zdvih s jednoručkami':.41, 'Kladivový zdvih':.47, 'Bicepsový zdvih na kladke':.95, 'Zdvih na Scottovej lavici':.8, 'Koncentrovaný zdvih':.35,
+  'Stláčanie kladky na triceps':1.05, 'Stláčanie lana na triceps':.9, 'Francúzsky tlak':.9, 'Tricepsový tlak nad hlavou':.75, 'Bench press úzkym úchopom':1.75, 'Kliky na lavičke':[0, 12, 22, 34, 48, 65, 85],
+  'Skracovačky':[0, 18, 32, 50, 72, 100, 140], 'Skracovačky na kladke':1.35, 'Zdvíhanie nôh vo vise':[0, 6, 11, 17, 24, 32, 42], 'Zdvíhanie nôh v ľahu':[0, 12, 20, 30, 43, 60, 80], 'Ruské rotácie':.5, 'Brušné koliesko':[0, 6, 11, 18, 26, 36, 50]
+};
+/* Vlastné cviky: odhad podľa partie [činka alebo stroj, jednoručky] */
+const CHAMP_GROUP = { 'Hrudník':[1.7, .75], 'Chrbát':[1.65, .85], 'Nohy':[2.2, .65], 'Ramená':[1.1, .5], 'Biceps':[.85, .41], 'Triceps':[.9, .4], 'Brucho':[1.1, .45] };
+const bodyKg = () => S.settings.bw || 80;
+function standard(name) {
+  const key = Object.keys(CHAMP).find(k => sameName(k, name)); if (key) return CHAMP[key];
+  const g = CHAMP_GROUP[groupName(name)]; return g ? g[/jednoru|dumbbell/.test(plain(name)) ? 1 : 0] : 1.2;
+}
+/* Rank cviku z najlepšej série všetkých čias. score: celá časť = rank, desatinná = postup k ďalšiemu */
+function rankOf(exId, h = hist(exId)) {
+  if (!h.length) return null;
+  const std = standard(exName(exId)), reps = Array.isArray(std), bw = bodyKg(), f = S.settings.sex === 'f', legs = groupName(exName(exId)) === 'Nohy';
+  const scale = f ? (reps ? .55 : legs ? .75 : .6) : 1;
+  const lim = reps ? std.map(x => x * scale) : STEPS.map(x => x * std * scale * 80 * (bw / 80) ** (2 / 3));
+  // Pri zhyboch a klikoch sa záťaž navyše prepočíta na opakovania s vlastnou váhou.
+  const val = s => reps ? ((bw + s.w) * (1 + s.r / 30) / bw - 1) * 30 : e1rm(s);
+  let best = null, v = 0; for (const x of h) for (const s of x.sets) if (val(s) > v) { v = val(s); best = s; }
+  if (!best) return null;
+  let t = 0; while (t < 6 && v >= lim[t + 1] - 1e-9) t++;
+  const score = t === 6 ? 6 : t + (v - lim[t]) / (lim[t + 1] - lim[t]);
+  let next = '';
+  if (t < 6) {
+    if (reps) { const n = Math.max(best.r + 1, Math.ceil(((lim[t + 1] / 30 + 1) * bw / (bw + best.w) - 1) * 30 - 1e-6)); next = best.w ? `${fw(best.w)} ${unit()} × ${n}` : pReps(n); }
+    else { const need = toU(lim[t + 1] / (1 + best.r / 30)), st = unit() === 'lbs' ? 5 : need < 20 ? 1 : 2.5; next = `${nf(Math.ceil(need / st - 1e-6) * st, 2)} ${unit()} × ${best.r}`; }
+  }
+  return { t, score, next, best };
+}
+/* Rank partie = tvoj najlepší cvik na ňu, celkový rank = priemer partií, ktoré cvičíš */
+function allRanks() {
+  const groups = {};
+  for (const id of Object.keys(S.exercises)) {
+    const k = rankOf(id), g = k && groupName(exName(id)); if (!g) continue;
+    (groups[g] ??= { list:[], score:0 }).list.push({ id, ...k }); groups[g].score = Math.max(groups[g].score, k.score);
+  }
+  for (const g of Object.values(groups)) g.list.sort((a, b) => b.score - a.score);
+  const all = Object.values(groups); return { groups, score: all.length ? all.reduce((a, g) => a + g.score, 0) / all.length : null };
+}
+const tierOf = score => Math.min(6, Math.floor(score + 1e-9));
+/* Odznaky: vlastná kresba, s každým rankom bohatšia */
+function emblem(t, cls = '') {
+  const src = picture(`e-${t}`, 320, 320, c => {
+    const [, lite, dark] = RANKS[t], P2 = d => new Path2D(d); c.scale(1.6, 1.6);
+    const grad = (x0, y0, x1, y1, ...s) => { const g = c.createLinearGradient(x0, y0, x1, y1); s.forEach((k, i) => g.addColorStop(i / (s.length - 1), k)); return g; };
+    const flip = f => { f(); c.save(); c.translate(200, 0); c.scale(-1, 1); f(); c.restore(); };
+    const edge = 'rgba(10,12,20,.75)'; c.lineJoin = 'round';
+    const wing = d => flip(() => { const p = P2(d); c.fillStyle = grad(60, 40, 10, 150, lite, dark); c.fill(p); c.lineWidth = 4; c.strokeStyle = edge; c.stroke(p); });
+    if (t >= 5) wing('M66 128L10 118L30 138L22 142L44 156L40 162L74 164Z');
+    if (t >= 4) wing('M62 96L2 74L20 100L10 102L34 122L70 132Z');
+    if (t >= 3) wing('M60 66L6 34L18 64L10 66L30 88L64 102Z');
+    if (t === 6) { const p = P2('M64 44L56 6L80 24L100 0L120 24L144 6L136 44Z'); c.fillStyle = grad(0, 0, 0, 44, '#fff3b0', '#ffb300'); c.fill(p); c.lineWidth = 4; c.strokeStyle = edge; c.stroke(p); }
+    const shape = [ 'M100 26L160 60V138L100 174L40 138V60Z', 'M100 24L160 48V112C160 142 134 164 100 180C66 164 40 142 40 112V48Z', 'M100 20L124 38L162 36V108C162 142 134 166 100 184C66 166 38 142 38 108V36L76 38Z',
+      'M100 26L152 48V112C152 142 130 164 100 182C70 164 48 142 48 112V48Z', 'M100 18L156 74L142 132L100 186L58 132L44 74Z', 'M100 16L122 40L156 38L150 116L100 190L50 116L44 38L78 40Z', 'M100 38L156 50V112C156 144 132 168 100 188C68 168 44 144 44 112V50Z' ][t];
+    const p = P2(shape); c.fillStyle = grad(40, 20, 160, 185, lite, dark); c.fill(p);
+    c.save(); c.clip(p); c.fillStyle = 'rgba(255,255,255,.22)'; c.fillRect(0, 0, 100, 200); c.fillStyle = 'rgba(0,0,0,.14)'; c.fillRect(100, 0, 100, 200); c.restore();
+    c.lineWidth = 6; c.strokeStyle = edge; c.stroke(p);
+    c.save(); c.translate(100, 102); c.scale(.76, .76); c.translate(-100, -102); c.fillStyle = grad(60, 30, 140, 180, dark, 'rgba(12,14,24,.9)'); c.fill(p); c.lineWidth = 4; c.strokeStyle = lite; c.stroke(p); c.restore();
+    c.fillStyle = grad(70, 70, 130, 135, '#fff', lite); c.strokeStyle = 'rgba(10,12,20,.5)'; c.lineWidth = 2.5;
+    const sym = t === 6 ? 'M100 66L111 91L138 94L118 112L124 139L100 125L76 139L82 112L62 94L89 91Z' : t === 5 ? 'M108 60L72 110H96L88 148L130 92H104Z' : t === 4 ? 'M78 78H122L138 98L100 142L62 98Z' : 'M64 86H72V76H84V97H116V76H128V86H136V120H128V130H116V109H84V130H72V120H64Z';
+    c.fill(P2(sym)); c.stroke(P2(sym));
+    if (t === 4) { c.lineWidth = 3; c.strokeStyle = 'rgba(47,85,255,.75)'; c.stroke(P2('M62 98H138M86 98L100 142L114 98L100 78Z')); }
+  });
+  return `<img class="emb ${cls}" src="${src}" width="320" height="320" alt="${RANKS[t][0]}" decoding="sync">`;
+}
+const bar = score => { const t = tierOf(score), src = picture(`b-${t}`, 240, 20, (c, w, h) => { const g = c.createLinearGradient(0, 0, w, 0); g.addColorStop(0, RANKS[t][2]); g.addColorStop(1, RANKS[t][1]); c.fillStyle = g; c.fillRect(0, 0, w, h); }); return `<span class="pb"><img src="${src}" alt="" style="width:${t === 6 ? 100 : Math.round((score - t) * 100)}%"></span>`; };
+const rname = t => `<span style="color:${RANKS[t][1]}">${RANKS[t][0]}</span>`;
+const nextText = k => k.t === 6 ? 'Najvyšší rank' : `Na ${RANKS[k.t + 1][0]}: ${k.next}`;
+const rankCard = id => { const k = rankOf(id); return k ? `<div class="rcard">${emblem(k.t)}<div class="grow"><b>${rname(k.t)}</b>${bar(k.score)}<span class="muted sm">${nextText(k)}</span></div></div>` : ''; };
+function rankHome() {
+  const a = allRanks(); if (a.score === null) return '';
+  const t = tierOf(a.score);
+  return `<button class="card rh2" style="display:flex;align-items:center;gap:14px;width:100%;text-align:left" data-act="tab" data-tab="ranks">${emblem(t)}<span class="grow"><span class="muted sm">Celkový rank</span><br><b style="font:800 24px/1.1 var(--num)">${rname(t)}</b><span style="display:block;margin-top:8px">${bar(a.score)}</span></span>${ic('next')}</button>`;
+}
+const ladder = t => `<div class="ladder">${RANKS.map((k, i) => `<div class="${i === t ? 'on' : ''}">${emblem(i, i > t ? 'off' : '')}${k[0]}</div>`).join('')}</div>`;
+function vRanks() {
+  const a = allRanks(), t = a.score === null ? -1 : tierOf(a.score), set = S.settings.bw;
+  const me = `<button class="btn wide" style="margin-bottom:12px" data-act="body">${set ? `Telesná váha: ${fw(set)} ${unit()}, ${S.settings.sex === 'f' ? 'žena' : 'muž'}` : 'Nastaviť telesnú váhu'}${ic('edit', 18)}</button>`;
+  if (t < 0) return `<h1 class="h">Ranky</h1><section class="rk">${emblem(0, 'xl')}<h2 style="font-size:29px">Získaj svoj prvý rank</h2><p class="muted" style="margin:8px 0 16px">Zapíš a ulož tréning. Každý cvik dostane rank podľa toho, koľko zdvihneš.</p>${ladder(-1)}</section>${me}`;
+  const order = Object.keys(CATALOG).filter(g => a.groups[g]).sort((x, y) => a.groups[y].score - a.groups[x].score), col = Object.fromEntries(order.map(g => [g, (k => k === 1 ? RANKS[1][1] : RANKS[k][2])(tierOf(a.groups[g].score))]));
+  return `<h1 class="h">Ranky</h1><section class="rk"><p class="muted">Celkový rank</p>${emblem(t, 'xl')}<h2>${rname(t)}</h2>${bar(a.score)}<p class="muted sm" style="margin-bottom:16px">${t === 6 ? 'Si na vrchole' : `${Math.round((a.score - t) * 100)} % do ranku ${RANKS[t + 1][0]}`}</p>${ladder(t)}</section>
+    ${me}${set ? '' : '<p class="muted sm" style="margin:-4px 4px 14px">Zatiaľ rátam s 80 kg. Po nastavení budú ranky presnejšie.</p>'}
+    <section class="card"><div class="big">${stage(order, col)}</div><div class="legend2" style="justify-content:center">${order.map(g => `<span><i style="background:${col[g]}"></i>${g}</span>`).join('')}</div></section>
+    ${order.map(g => { const x = a.groups[g], k = tierOf(x.score); return `<section class="card"><div class="gr">${emblem(k)}<div class="grow"><b>${g}</b> <span class="sm" style="font-weight:700">${rname(k)}</span>${bar(x.score)}</div></div>
+      ${x.list.map(e => `<button class="er" data-act="detail" data-ex="${e.id}"><span class="grow"><b>${esc(exName(e.id))}</b><br><span class="muted sm">${setText(e.best)}, ${nextText(e).replace('Na ', 'na ').replace('Naj', 'naj')}</span></span>${emblem(e.t, 's')}</button>`).join('')}</section>`; }).join('')}
+    <button class="btn ghost wide" data-act="rankInfo">Ako sa ranky počítajú?</button>`;
+}
+function bodySheet() {
+  form = {};
+  const lb = unit() === 'lbs', cur = Math.round(toU(bodyKg())), list = lb ? Array.from({ length:49 }, (_, i) => 90 + i * 5) : Array.from({ length:111 }, (_, i) => 40 + i);
+  if (!list.includes(cur)) { list.push(cur); list.sort((a, b) => a - b); }
+  sheet('Telesná váha', `<div class="setup"><div class="lab"><span>Koľko vážiš (${unit()})</span></div><div class="strip" role="group" aria-label="Telesná váha">${list.map(v => `<button data-act="bw" data-v="${v}" aria-pressed="${v === cur}">${v}</button>`).join('')}</div>
+    <div class="lab"><span>Podľa koho porovnávať</span></div><div class="seg">${[['m', 'Muž'], ['f', 'Žena']].map(([k, n]) => `<button class="grow" data-act="sex" data-s="${k}" aria-pressed="${(S.settings.sex || 'm') === k}">${n}</button>`).join('')}</div>
+    <p class="muted sm" style="margin:14px 2px 0">Uloží sa len v tomto zariadení. Použije sa na výpočet rankov.</p><button class="btn main big wide" data-act="bodyOk">Uložiť</button></div>`);
+  center(dlg);
+}
+
 /* ==================== 4. OBRAZOVKY ==================== */
-const TABS = [['train', 'Dnes', 'dumb'], ['plan', 'Plán', 'plan'], ['history', 'História', 'hist']];
+const TABS = [['train', 'Dnes', 'dumb'], ['plan', 'Plán', 'plan'], ['ranks', 'Ranky', 'rank'], ['history', 'História', 'hist']];
 
 function render(keepScroll) {
   const y = scrollY;
@@ -583,10 +703,10 @@ function render(keepScroll) {
     <button class="icb" data-act="settings" aria-label="Nastavenia a záloha">${ic('gear')}</button>`;
   $('nav').innerHTML = TABS.map(([id, name, icon]) => `<button data-act="tab" data-tab="${id}" ${view.tab === id ? 'aria-current="page"' : ''}>${ic(icon)}${name}</button>`).join('');
   const day = S.days.find(d => d.id === view.day);
-  $('app').innerHTML = view.tab === 'plan' ? vPlan() : view.tab === 'history' ? vHistory() : day ? vWorkout(day) : vDays();
+  $('app').innerHTML = view.tab === 'plan' ? vPlan() : view.tab === 'history' ? vHistory() : view.tab === 'ranks' ? vRanks() : day ? vWorkout(day) : vDays();
   const ahead = [0, 1, 2, 3, 4, 5, 6].map(i => S.days.find(d => d.wd.includes((wday(new Date()) + i) % 7))).find(Boolean);
   const tone = view.tab === 'train' ? day || S.days.find(dirty) || ahead : null;
-  document.body.className = `c-${tone?.color || { plan:'violet', history:'teal' }[view.tab] || 'blue'}`;
+  document.body.className = `c-${tone?.color || { plan:'violet', history:'teal', ranks:'orange' }[view.tab] || 'blue'}`;
   $('pg').src = backdrop(document.body.className.slice(2));
   center($('app'));
   scrollTo(0, keepScroll ? y : 0);
@@ -623,7 +743,7 @@ function vHome() {
   }
   const other = S.days.filter(d => !show.includes(d));
   return `<div class="date"><h1>${name[0].toUpperCase() + name.slice(1)}</h1><p>${now.toLocaleDateString('sk-SK', { day:'numeric', month:'long' })}</p></div>
-    ${vWeek()}${main}${vStats()}<section class="card c-teal" id="cal">${vCal()}</section>
+    ${vWeek()}${main}${rankHome()}${vStats()}<section class="card c-teal" id="cal">${vCal()}</section>
     ${other.length ? `<h2 class="h" style="font-size:23px;margin-top:22px">${show.length || doneToday.length ? 'Ostatné tréningy' : 'Tvoje tréningy'}</h2><div class="days">${other.map(dayBtn).join('')}</div>` : ''}`;
 }
 function todayCard(d) {
@@ -781,11 +901,11 @@ function shade(c, d, stops) {
   const g = c.createLinearGradient(x0, y0, x0 + (Math.max(...x) - x0) * .6, Math.max(...y)); stops.forEach(([p, col]) => g.addColorStop(p, col)); return g;
 }
 /* Celá postava spredu aj zozadu so zafarbenými svalmi */
-function fig(keys, big) {
-  const W = big ? 640 : 262, src = picture(`f-${big ? 'b' : 's'}-${keys.join()}`, W, Math.round(W * 394 / 262), c => {
+function fig(keys, big, col = HUE) {
+  const W = big ? 640 : 262, src = picture(`f-${big ? 'b' : 's'}-${keys.map(k => k + (col === HUE ? '' : col[k])).join()}`, W, Math.round(W * 394 / 262), c => {
     c.scale(W / 262, W / 262); c.translate(-36, -2);
     [['f', FRONT, 0], ['b', BACK, 134]].forEach(([v, m, dx]) => {
-      const lit = {}; for (const k of keys) for (const x of MUS[k]?.[v] || []) lit[x] ??= HUE[k];
+      const lit = {}; for (const k of keys) for (const x of MUS[k]?.[v] || []) lit[x] ??= col[k];
       for (const flip of [false, true]) {
         c.save(); c.translate(dx, 0); if (flip) { c.translate(200, 0); c.scale(-1, 1); }
         c.fillStyle = '#7a84a3'; c.fill(new Path2D(OUTLINE));
@@ -802,7 +922,7 @@ function fig(keys, big) {
   return `<img class="fg" src="${src}" width="262" height="394" alt="" decoding="sync">`;
 }
 const legend = keys => `<div class="legend2">${keys.filter(k => HUE[k]).map(k => `<span><i style="background:${HUE[k]}"></i>${PART[k] || k}</span>`).join('')}</div>`;
-const stage = keys => `<div class="stage">${fig(keys, true)}<p><span>Spredu</span><span>Zozadu</span></p></div>`;
+const stage = (keys, col) => `<div class="stage">${fig(keys, true, col)}<p><span>Spredu</span><span>Zozadu</span></p></div>`;
 const GROUP_BY = new Map(Object.entries(CATALOG).flatMap(([g, l]) => l.map(n => [n.replace('*', '').toLocaleLowerCase('sk'), g])));
 /* Partia podľa slov v názve, pre vlastné cviky a dni; dá sa písať aj bez diakritiky */
 const WORDS = [['Triceps', /tric/], ['Biceps', /bic|kladiv|hammer|curl/], ['Ramená', /ramen|ramien|hlav|upaz|predpaz|shoulder|delt/], ['Nohy', /noh|drep|squat|leg|steh|lytk|vypad|zadok|hip|predkop|zakop/], ['Brucho', /bruch|brus|skrac|plank|abs/], ['Chrbát', /chrb|tah|zhyb|vesl|back|row|pull/], ['Hrudník', /hrud|cec|prs|bench|tlak|klik|peck|rozpaz|chest|push/]];
@@ -908,7 +1028,7 @@ function exCard(day, item) {
   return `<section class="card ${open ? 'open' : ''}" id="x-${id}"><div class="exh">
     <button class="exmain" data-act="openEx" data-ex="${id}" aria-expanded="${open}">${tile(exName(id), 'l', `<span class="cntr ${full ? 'full' : ''}">${full ? ic('ok') : `${sets.length}/${item.sets}`}</span>`)}
       <span class="grow"><b>${esc(exName(id))}</b><span class="muted sm">${last ? `Minule: ${setText(last.best)}${last.E ? ` | <span style="white-space:nowrap">e1RM: ${fe(last.E)} ${unit()}</span>` : ''}` : 'Zatiaľ bez záznamu'}</span></span></button>
-    <button class="icb" data-act="detail" data-ex="${id}" aria-label="Graf a história: ${esc(exName(id))}">${ic('hist')}</button></div>
+    ${h.length && rankOf(id) ? emblem(rankOf(id).t, 'xs') : ''}<button class="icb" data-act="detail" data-ex="${id}" aria-label="Graf a história: ${esc(exName(id))}">${ic('hist')}</button></div>
     <div class="done">${sets.map((s, i) => `<button data-act="editSet" data-ex="${id}" data-i="${i}" aria-pressed="${open && P.edit === i}" aria-label="Upraviť sériu ${i + 1}">${setText(s)}</button>`).join('')}${open ? Array.from({ length:Math.max(0, item.sets - sets.length) }, (_, i) => `<span>${sets.length + i + 1}. séria</span>`).join('') : ''}</div>
     <div class="badges" aria-live="polite">${live}</div>${open ? panel(day, item, sets, last, full) : ''}</section>`;
 }
@@ -1073,7 +1193,7 @@ function detail(exId) {
   const e = top('E'), w = top('W'), r = top('R');
   const color = S.days.find(d => d.items.some(i => i.ex === exId))?.color || 'blue';
   const reg = region(exName(exId));
-  sheet(exName(exId), `<div class="c-${color}">${reg ? `<div class="big">${stage([reg])}</div>` : ''}<div class="badges" style="padding:0 0 12px">${badges(status(h, h.length - 1))}</div>
+  sheet(exName(exId), `<div class="c-${color}">${reg ? `<div class="big">${stage([reg])}</div>` : ''}${rankCard(exId)}<div class="badges" style="padding:0 0 12px">${badges(status(h, h.length - 1))}</div>
     <div class="stats">${noLoad ? tile('Osobný rekord', pReps(r.R), r) + `<div class="stat"><span class="muted sm">Tréningov</span><b>${h.length}</b></div>`
       : tile('PR e1RM', `${fe(e.E)} ${unit()}`, e) + tile('PR váha', `${fw(w.W)} ${unit()}`, w)}</div>
     <div class="legend">${noLoad ? `<span><i style="background:var(--s-weight)"></i>Najviac opakovaní</span>` : `<span><i style="background:var(--s-e1)"></i>e1RM (${unit()})</span><span><i style="background:var(--s-weight)"></i>Najťažšia váha (${unit()})</span>`}</div>
@@ -1225,6 +1345,7 @@ const A = {
   async finish() {
     const day = curDay(), entries = day.items.map(i => ({ ex:i.ex, sets:logged(day, i.ex).map(s => ({ w:s.w, r:s.r })) })).filter(e => e.sets.length);
     if (!entries.length) return toast('Najprv zapíš aspoň jednu sériu.');
+    const before = Object.fromEntries(entries.map(e => [e.ex, rankOf(e.ex)?.t ?? -1]));
     const old = snapshot(), ses = { id:uid(), date:new Date().toISOString(), day:day.id, dayName:day.name, color:day.color, entries };
     S.sessions.push(ses); S.sessions.sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0); delete S.drafts[day.id]; delete S.skips[day.id];
     if (!save()) { S = old; cache = null; return; }
@@ -1232,8 +1353,8 @@ const A = {
     P = null;
     render();
     const st = entries.map(e => [e, statusOf(e.ex, ses.id)]), pr = st.filter(x => x[1].pr).length;
-    const vol = volume([ses]);
-    sheet('Tréning uložený', `<div class="c-${day.color}"><div class="win"><p>${esc(day.name)}</p><div><span><b>${entries.reduce((a, e) => a + e.sets.length, 0)}</b>${pSets(entries.reduce((a, e) => a + e.sets.length, 0)).split(' ')[1]}</span><span><b>${vol ? big(vol) : entries.length}</b>${vol ? `${unit()} spolu` : 'cviky'}</span><span><b>${pr}</b>nové PR</span></div></div>
+    const vol = volume([ses]), ups = entries.map(e => ({ ex:e.ex, t:rankOf(e.ex)?.t ?? -1 })).filter(x => x.t > before[x.ex]).sort((a, b) => b.t - a.t);
+    sheet('Tréning uložený', `<div class="c-${day.color}"><div class="win"><p>${esc(day.name)}</p><div><span><b>${entries.reduce((a, e) => a + e.sets.length, 0)}</b>${pSets(entries.reduce((a, e) => a + e.sets.length, 0)).split(' ')[1]}</span><span><b>${vol ? big(vol) : entries.length}</b>${vol ? `${unit()} spolu` : 'cviky'}</span><span><b>${pr}</b>nové PR</span></div></div>${ups.length ? `<div class="up2">${emblem(ups[0].t)}<b>${ups[0].t === 0 || before[ups[0].ex] < 0 ? 'Získaný rank' : 'Postup na'} ${rname(ups[0].t)}</b><p class="muted">${esc(exName(ups[0].ex))}${ups.length > 1 ? ` a ešte ${pEx(ups.length - 1)}` : ''}</p></div>` : ''}
       ${st.map(([e, x]) => `<div class="hs"><span class="grow"><b>${esc(exName(e.ex))}</b><br><span class="muted sm">${setText(measure(e.sets).best)}</span></span><span class="badges">${badges(x, true)}</span></div>`).join('')}<button class="btn main big wide" style="margin-top:14px" data-act="doneSes">Hotovo</button></div>`);
     confetti();
   },
@@ -1303,6 +1424,15 @@ async starter() {
   },
 
   /* história a dáta */
+  body: bodySheet,
+  bw(el) { form.bw = Number(el.dataset.v); el.parentNode.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b === el)); },
+  sex(el) { form.sex = el.dataset.s; el.parentNode.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b === el)); },
+  bodyOk() { S.settings.bw = form.bw ? fromU(form.bw) : bodyKg(); S.settings.sex = form.sex || S.settings.sex || 'm'; save(); closeSheet(); render(true); },
+  rankInfo() {
+    sheet('Ako sa ranky počítajú', `${ladder(6)}<div class="muted" style="display:grid;gap:12px;margin:16px 2px 6px"><p><b style="color:var(--text)">Cvik:</b> z tvojej najlepšej série sa odhadne maximum na 1 opakovanie a porovná sa s tvojou telesnou váhou. Každý cvik má vlastnú latku.</p>
+      <p><b style="color:var(--text)">Zhyby, kliky a podobne:</b> rozhodujú opakovania, závažie navyše sa pripočíta.</p><p><b style="color:var(--text)">Jednoručky:</b> zapisuj váhu jednej činky, nie oboch spolu.</p>
+      <p><b style="color:var(--text)">Partia:</b> má rank tvojho najlepšieho cviku na ňu. Celkový rank je priemer partií, ktoré cvičíš.</p><p>Hranice sú orientačné, nie oficiálne. Slúžia na motiváciu.</p></div>`);
+  },
   bar(el) { barAt = Number(el.dataset.i); $('bars').outerHTML = vBars(); },
   hmode(el) { histMode = el.dataset.m; render(); }, older() { histLimit += 15; render(true); },
   sesEdit: el => sesSheet(el.dataset.id), esetDel(el) { el.closest('.eset').remove(); },
