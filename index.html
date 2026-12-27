@@ -63,10 +63,10 @@ svg{display:block;flex:none}
 .c-pink{--k:pink;--c1:#ff3d85;--c2:#ffa552} .c-steel{--k:steel;--c1:#9fb0d0;--c2:#e3eaf8}
 
 /* ---------- Horná lišta ---------- */
-.top{position:sticky;top:0;z-index:5;background:var(--bg);
-  padding:calc(env(safe-area-inset-top,0px) + 8px) 14px 8px;display:flex;align-items:center;gap:8px;
-  max-width:430px;margin:auto}
-.brand{font:800 25px/1 var(--num);flex:1;display:flex;align-items:center;gap:9px}
+.top{max-width:430px;margin:auto;padding:calc(env(safe-area-inset-top,0px) + 20px) 16px 6px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.top:empty{padding:calc(env(safe-area-inset-top,0px) + 6px) 0 0}
+.top p{color:var(--muted);font-size:16px;font-weight:600;margin:0 0 3px} .top h1{font:800 38px/1.02 var(--num);letter-spacing:-.025em}
+.round{flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.1);transition:transform .12s} .round:active{transform:scale(.9)}
 .seg{display:flex;background:var(--card);border-radius:14px;padding:4px}
 .seg button{min-width:44px;height:40px;padding:0 12px;border-radius:11px;color:var(--muted);font-weight:600;transition:background .18s,color .18s}
 .seg button[aria-pressed=true]{background:var(--raise);color:var(--text)}
@@ -101,7 +101,6 @@ main{max-width:430px;margin:auto;padding:8px 12px calc(var(--nav) + var(--safe) 
 .tag{display:inline-block;padding:3px 9px;border-radius:8px;background:var(--c1);color:var(--ink);font-size:13px;font-weight:700;margin-top:6px}
 
 /* ---------- Úvod: dnešok a kalendár ---------- */
-.date{margin:4px 4px 14px} .date h1{font:800 38px/1.05 var(--num)} .date p{color:var(--muted);font-size:17px;margin-top:2px}
 .today{background:var(--card);border-radius:24px;overflow:hidden;margin-bottom:12px}
 .today header{background:linear-gradient(100deg,var(--c1),var(--c2));color:var(--ink);padding:15px 18px 16px}
 .today header h2{font:800 29px/1.1 var(--num);overflow-wrap:anywhere} .today header p{font-weight:500;margin-top:3px}
@@ -249,8 +248,6 @@ dialog[open]{animation:sheet .24s cubic-bezier(.2,.8,.3,1);display:flex;flex-dir
 /* Otvorená klávesnica: uvoľni miesto pre zapisovanie */
 /* ---------- Farebná vrstva ---------- */
 body{background:none}
-.top{background:color-mix(in srgb,var(--bg) 55%,transparent);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);max-width:none;padding-left:max(14px,calc(50vw - 201px));padding-right:max(10px,calc(50vw - 205px))}
-.brand{font-size:22px}
 .seg{background:color-mix(in srgb,var(--raise) 70%,transparent)} .seg button[aria-pressed=true]{background:var(--text);color:var(--ink)}
 .card,.rest,.empty{box-shadow:inset 0 0 0 1px rgba(255,255,255,.09)}
 .card{border-radius:26px;padding:16px 14px} .strip{margin:0 -14px;padding:3px 14px}
@@ -277,7 +274,6 @@ input::placeholder{color:#a9b1c8;opacity:1}
 .done button.just{animation:pop .4s cubic-bezier(.3,1.7,.5,1)}
 .whead{border-radius:22px;background:linear-gradient(105deg,var(--c1),var(--c2))}
 /* úvod */
-.date{display:flex;align-items:flex-end;justify-content:space-between;margin:2px 4px 14px} .date h1{font-size:37px;letter-spacing:-.02em} .date p{font-weight:500}
 .week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:14px}
 .week button{display:grid;justify-items:center;gap:6px;padding:9px 0 8px;border-radius:19px;font-size:13px;color:var(--muted)}
 .week button i{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font:800 15px/1 var(--num);color:var(--text);background:color-mix(in srgb,var(--raise) 75%,transparent)}
@@ -320,6 +316,10 @@ input::placeholder{color:#a9b1c8;opacity:1}
 /* menu, okná */
 nav{left:12px;right:12px;bottom:calc(var(--safe) + 10px);max-width:406px;margin:auto;padding:0;border-radius:27px;background:rgba(62,69,94,.86);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),0 14px 34px rgba(5,6,10,.5)}
 nav div{height:64px} nav button{font-size:12px} nav button svg{width:52px;height:30px;padding:3px 14px} nav button[aria-current=page]{font-weight:700} nav button[aria-current=page] svg{background:linear-gradient(105deg,var(--c1),var(--c2))}
+/* správanie ako v natívnej appke */
+html{scrollbar-width:none} html::-webkit-scrollbar,.db::-webkit-scrollbar{display:none} .db{scrollbar-width:none}
+body{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none} input{user-select:text;-webkit-user-select:text}
+.enter{animation:enter .22s ease-out} @keyframes enter{from{opacity:0;transform:translateY(8px)}}
 main{padding-bottom:calc(var(--nav) + var(--safe) + 84px)}
 dialog{border-radius:32px 32px 0 0} .dh{padding-top:16px} .dh h2{letter-spacing:-.02em} .inp{border-radius:18px}
 .sw button{border-radius:20px} .wd button{border-radius:17px}
@@ -343,7 +343,6 @@ dialog{border-radius:32px 32px 0 0} .dh{padding-top:16px} .dh h2{letter-spacing:
 .card,.today{background:color-mix(in srgb,var(--c1) 6%,var(--card))} .rest,.empty{background:color-mix(in srgb,var(--c1) 15%,var(--card))} dialog{background:color-mix(in srgb,var(--c1) 4%,var(--card))}
 :is(.btn:not(.main):not(.ghost):not(.line),.wbox,.strip button,.wd button,.cnt):not([aria-pressed=true]){background:var(--raise)}
 nav{background:#222636} nav button>.bx{inset:7px auto auto 50%!important;width:56px!important;height:32px!important;margin-left:-28px!important;border-radius:16px!important} nav button[aria-current=page] svg{background:none}
-.top{background:color-mix(in srgb,var(--bg) 90%,transparent)}
 .go,.legend2 span,.mus .cntr:not(.full){background:#0c0e15} .mus .cntr:not(.full){color:#fff;box-shadow:none}
 .bars button i{background:#2b4270} .steps i,.week i{background:#30364a} .steps .part i{background:color-mix(in srgb,var(--c1) 55%,#30364a)} .steps .skip i{opacity:.4} .steps i{display:block}
 .week .plan i{box-shadow:0 0 0 3px var(--c1)} .b-pr{--k:green}
@@ -674,9 +673,9 @@ const ladder = t => `<div class="ladder">${RANKS.map((k, i) => `<div class="${i 
 function vRanks() {
   const a = allRanks(), t = a.score === null ? -1 : tierOf(a.score), set = S.settings.bw;
   const me = `<button class="btn wide" style="margin-bottom:12px" data-act="body">${set ? `Telesná váha: ${fw(set)} ${unit()}, ${S.settings.sex === 'f' ? 'žena' : 'muž'}` : 'Nastaviť telesnú váhu'}${ic('edit', 18)}</button>`;
-  if (t < 0) return `<h1 class="h">Ranky</h1><section class="rk">${emblem(0, 'xl')}<h2 style="font-size:29px">Získaj svoj prvý rank</h2><p class="muted" style="margin:8px 0 16px">Zapíš a ulož tréning. Každý cvik dostane rank podľa toho, koľko zdvihneš.</p>${ladder(-1)}</section>${me}`;
+  if (t < 0) return `<section class="rk">${emblem(0, 'xl')}<h2 style="font-size:29px">Získaj svoj prvý rank</h2><p class="muted" style="margin:8px 0 16px">Zapíš a ulož tréning. Každý cvik dostane rank podľa toho, koľko zdvihneš.</p>${ladder(-1)}</section>${me}`;
   const order = Object.keys(CATALOG).filter(g => a.groups[g]).sort((x, y) => a.groups[y].score - a.groups[x].score), col = Object.fromEntries(order.map(g => [g, (k => k === 1 ? RANKS[1][1] : RANKS[k][2])(tierOf(a.groups[g].score))]));
-  return `<h1 class="h">Ranky</h1><section class="rk"><p class="muted">Celkový rank</p>${emblem(t, 'xl')}<h2>${rname(t)}</h2>${bar(a.score)}<p class="muted sm" style="margin-bottom:16px">${t === 6 ? 'Si na vrchole' : `${Math.round((a.score - t) * 100)} % do ranku ${RANKS[t + 1][0]}`}</p>${ladder(t)}</section>
+  return `<section class="rk"><p class="muted">Celkový rank</p>${emblem(t, 'xl')}<h2>${rname(t)}</h2>${bar(a.score)}<p class="muted sm" style="margin-bottom:16px">${t === 6 ? 'Si na vrchole' : `${Math.round((a.score - t) * 100)} % do ranku ${RANKS[t + 1][0]}`}</p>${ladder(t)}</section>
     ${me}${set ? '' : '<p class="muted sm" style="margin:-4px 4px 14px">Zatiaľ rátam s 80 kg. Po nastavení budú ranky presnejšie.</p>'}
     <section class="card"><div class="big">${stage(order, col)}</div><div class="legend2" style="justify-content:center">${order.map(g => `<span><i style="background:${col[g]}"></i>${g}</span>`).join('')}</div></section>
     ${order.map(g => { const x = a.groups[g], k = tierOf(x.score); return `<section class="card"><div class="gr">${emblem(k)}<div class="grow"><b>${g}</b> <span class="sm" style="font-weight:700">${rname(k)}</span>${bar(x.score)}</div></div>
@@ -696,11 +695,14 @@ function bodySheet() {
 /* ==================== 4. OBRAZOVKY ==================== */
 const TABS = [['train', 'Dnes', 'dumb'], ['plan', 'Plán', 'plan'], ['ranks', 'Ranky', 'rank'], ['history', 'História', 'hist']];
 
+/* Farba stavového riadka telefónu ladí s farbou obrazovky */
+const mix = k => { const n = s => [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16)), a = n((PAL[k] || PAL.blue)[0]), b = n('#10121a'); return '#' + b.map((v, i) => Math.round(v + (a[i] - v) * .3).toString(16).padStart(2, '0')).join(''); };
 function render(keepScroll) {
   const y = scrollY;
-  $('top').innerHTML = `<div class="brand"><img src="logo-192.png" width="34" height="34" alt="" style="border-radius:10px">GymLog</div>
-    <div class="seg" role="group" aria-label="Jednotky">${['kg', 'lbs'].map(u => `<button data-act="unit" data-u="${u}" aria-pressed="${unit() === u}">${u}</button>`).join('')}</div>
-    <button class="icb" data-act="settings" aria-label="Nastavenia a záloha">${ic('gear')}</button>`;
+  const now = new Date(), wd = now.toLocaleDateString('sk-SK', { weekday:'long' });
+  const title = view.tab === 'plan' ? ['Tvoj týždeň', 'Plán'] : view.tab === 'ranks' ? ['Ako si na tom', 'Ranky'] : view.tab === 'history' ? ['Čo máš za sebou', 'História'] : [now.toLocaleDateString('sk-SK', { day:'numeric', month:'long' }), wd[0].toUpperCase() + wd.slice(1)];
+  // Pri cvičení nadpis nie je, miesto patrí tréningu.
+  $('top').innerHTML = view.tab === 'train' && S.days.some(d => d.id === view.day) ? '' : `<div><p>${title[0]}</p><h1>${title[1]}</h1></div><button class="round" data-act="settings" aria-label="Nastavenia a záloha">${ic('gear')}</button>`;
   $('nav').innerHTML = TABS.map(([id, name, icon]) => `<button data-act="tab" data-tab="${id}" ${view.tab === id ? 'aria-current="page"' : ''}>${ic(icon)}${name}</button>`).join('');
   const day = S.days.find(d => d.id === view.day);
   $('app').innerHTML = view.tab === 'plan' ? vPlan() : view.tab === 'history' ? vHistory() : view.tab === 'ranks' ? vRanks() : day ? vWorkout(day) : vDays();
@@ -709,6 +711,9 @@ function render(keepScroll) {
   document.body.className = `c-${tone?.color || { plan:'violet', history:'teal', ranks:'orange' }[view.tab] || 'blue'}`;
   $('pg').src = backdrop(document.body.className.slice(2));
   center($('app'));
+  $('app').classList.toggle('enter', !keepScroll);
+  if (!keepScroll) { $('app').style.animation = 'none'; void $('app').offsetWidth; $('app').style.animation = ''; }
+  document.querySelector('meta[name=theme-color]').content = mix(document.body.className.slice(2));
   scrollTo(0, keepScroll ? y : 0);
 }
 
@@ -728,7 +733,7 @@ const dayBtn = d => {
 };
 /* ---- Úvod: aký je deň, čo dnes cvičíš a kedy si to cvičil naposledy ---- */
 function vHome() {
-  const now = new Date(), w = wday(now), today = dkey(now), name = now.toLocaleDateString('sk-SK', { weekday:'long' });
+  const now = new Date(), w = wday(now), today = dkey(now);
   const doneToday = S.sessions.filter(s => dkey(s.date) === today), planned = S.days.filter(d => d.wd.includes(w));
   // Rozpísaný tréning má prednosť, aj keď nie je na dnes naplánovaný.
   const show = [...new Set([...S.days.filter(dirty), ...planned.filter(d => !doneToday.some(s => s.day === d.id))])];
@@ -742,8 +747,7 @@ function vHome() {
     }
   }
   const other = S.days.filter(d => !show.includes(d));
-  return `<div class="date"><h1>${name[0].toUpperCase() + name.slice(1)}</h1><p>${now.toLocaleDateString('sk-SK', { day:'numeric', month:'long' })}</p></div>
-    ${vWeek()}${main}${rankHome()}${vStats()}<section class="card c-teal" id="cal">${vCal()}</section>
+  return `${vWeek()}${main}${rankHome()}${vStats()}<section class="card c-teal" id="cal">${vCal()}</section>
     ${other.length ? `<h2 class="h" style="font-size:23px;margin-top:22px">${show.length || doneToday.length ? 'Ostatné tréningy' : 'Tvoje tréningy'}</h2><div class="days">${other.map(dayBtn).join('')}</div>` : ''}`;
 }
 function todayCard(d) {
@@ -1053,7 +1057,7 @@ function parseNum(txt, k) {
 function vPlan() {
   const add = `<button class="btn main big wide" data-act="dayNew">${ic('plus')}Pridať tréningový deň</button>`;
   if (!S.days.length) return `<section class="empty">${emptyArt()}<h2>Plán je zatiaľ prázdny</h2><p>Začni dňom, napríklad „Nohy“ alebo „Push“. Cviky k nemu pridáš hneď potom.</p>${add}</section>`;
-  return `<h1 class="h">Tréningový plán</h1><button class="btn wide" style="margin-bottom:12px" data-act="schedule">Rozvrh týždňa</button>${S.days.map(d => `<section class="card c-${d.color}">
+  return `<button class="btn wide" style="margin-bottom:12px" data-act="schedule">Rozvrh týždňa</button>${S.days.map(d => `<section class="card c-${d.color}">
     <div class="plan-h"><span class="mus solid m">${fig(dayGroups(d))}</span><div class="grow"><b>${dn(d.name)}</b><div class="muted sm">${d.wd.length ? d.wd.map(n => WD[n]).join(', ') : 'Bez určeného dňa'}</div></div><button class="icb" data-act="dayEdit" data-id="${d.id}" aria-label="Upraviť deň ${esc(d.name)}">${ic('edit')}</button></div>
     ${d.items.map(i => `<button class="exrow" data-act="exEdit" data-day="${d.id}" data-ex="${i.ex}">${tile(exName(i.ex), 'm')}<span class="grow">${esc(exName(i.ex))}</span><span class="muted">${i.sets} × ${i.r ?? 10}${i.w ? `, ${fw(i.w)} ${unit()}` : ''}</span>${ic('next', 20)}</button>`).join('')}
     ${d.items.length ? '' : '<p class="muted" style="padding:0 4px 10px">Tento deň ešte nemá žiadne cviky.</p>'}
@@ -1265,7 +1269,9 @@ FORMS.ses = f => {
 
 /* ---- Nastavenia, export, import ---- */
 function settingsSheet() {
-  sheet('Nastavenia a záloha', `<h3 style="font:800 20px var(--num);margin:16px 0 4px">Záloha dát</h3><p class="muted sm">Dáta sú len v tomto telefóne. Občas si ich exportuj, vymazaním dát prehliadača by si o ne prišiel.</p>
+  sheet('Nastavenia', `<div class="lab" style="margin-top:4px"><span>Jednotky</span></div><div class="seg" role="group" aria-label="Jednotky">${['kg', 'lbs'].map(u => `<button class="grow" data-act="unit" data-u="${u}" aria-pressed="${unit() === u}">${u}</button>`).join('')}</div>
+    <button class="btn wide" data-act="body">${S.settings.bw ? `Telesná váha: ${fw(S.settings.bw)} ${unit()}` : 'Nastaviť telesnú váhu'}</button>
+    <h3 style="font:800 20px var(--num);margin:22px 0 4px">Záloha dát</h3><p class="muted sm">Dáta sú len v tomto telefóne. Občas si ich exportuj, vymazaním dát prehliadača by si o ne prišiel.</p>
     <button class="btn main wide" data-act="export">${ic('down', 20)}Export JSON</button><button class="btn wide" data-act="import">${ic('upl', 20)}Import JSON</button>
     ${localStorage.getItem(KEY_BACKUP) ? '<button class="btn wide line" data-act="restore">Vrátiť dáta spred posledného importu</button>' : ''}
     <button class="btn red wide" data-act="wipe">${ic('bin', 20)}Vymazať všetky dáta</button>`);
@@ -1308,7 +1314,7 @@ const A = {
   },
   back() { history.state?.day ? history.back() : (view.day = null, render()); },
   close: closeSheet,
-  unit(el) { S.settings.unit = el.dataset.u; save(); render(true); },
+  unit(el) { S.settings.unit = el.dataset.u; save(); render(true); if (dlg.open) settingsSheet(); },
   settings: settingsSheet,
 
   /* tréning */
